@@ -49,6 +49,10 @@ export function contentProblems(text, f) {
   const banned = text.match(BANNED);
   if (banned) problems.push(`запрещённая формулировка «${banned[0]}»`);
 
+  // Упоминания автогенерации — поисковики относятся к ним плохо
+  const gen = text.match(/нейросет[а-яё]*|искусственн[а-яё]* интеллект[а-яё]*|(?<![а-яё])ИИ(?![а-яё])|сгенерирован[а-яё]*|(составлен|написан|создан)[а-яё]* автоматически/i);
+  if (gen) problems.push(`упоминание генерации «${gen[0]}»`);
+
   // Даты: каждая дата словами должна быть в фактах
   for (const m of text.matchAll(new RegExp(`(\\d{1,2})\\s+(${MONTHS})\\s+(\\d{4})`, 'gi'))) {
     if (!factsText.includes(norm(`${Number(m[1])} ${m[2]} ${m[3]}`))) problems.push(`дата не из фактов: «${m[0]}»`);

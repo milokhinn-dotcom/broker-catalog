@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import CompanyCard from '../../components/CompanyCard.astro';
+import LeadCta from '../../components/LeadCta.astro';
 import { CATEGORIES } from '../../config';
 import { companies } from '../../data/companies';
 
@@ -21,7 +22,27 @@ const list = companies.filter((c) => c.category === cat.slug).sort((a, b) => b.c
     <h1>{cat.title}</h1>
     <p class="lead">{cat.intro} Проверено компаний: {list.length}.</p>
   </div>
-  {list.length ? <div class="grid3">{list.map((c) => <CompanyCard c={c} />)}</div> : <p class="empty">Скоро здесь появятся проверенные компании.</p>}
+  <LeadCta
+    title="Уже перевели деньги одной из этих компаний?"
+    text="Не отправляйте больше ничего, даже «комиссию за вывод». Опишите ситуацию — бесплатно подскажем, какие шаги возможны."
+    button="Оставить заявку"
+  />
+  {list.length ? (
+    <div class="grid3">
+      {list.map((c, i) => (
+        <>
+          <CompanyCard c={c} />
+          {(i + 1) % 12 === 0 && i + 1 < list.length && (
+            <button class="card card-cta" type="button" data-open-lead="help">
+              <b>Пострадали от такой компании?</b>
+              <span>Расскажите, что случилось, — бесплатно подскажем, что делать.</span>
+              <span class="card-cta-link">Оставить заявку →</span>
+            </button>
+          )}
+        </>
+      ))}
+    </div>
+  ) : <p class="empty">Скоро здесь появятся проверенные компании.</p>}
   <div class="cat-cta">
     <div>
       <h2>Не нашли нужную компанию?</h2>

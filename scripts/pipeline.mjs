@@ -71,10 +71,28 @@ const splitSites = (s) =>
 const isTelegram = (s) => /^t\.me\//.test(s);
 const rootDomain = (s) => s.split('/')[0].replace(/^www\./, '');
 
+// RDAP-сервер для зоны домена берём из официального реестра IANA.
+let rdapBootstrap = null;
+async function rdapBase(tld) {
+  if (!rdapBootstrap) {
+    try {
+      const j = await (await fetch('https://data.iana.org/rdap/dns.json', { signal: AbortSignal.timeout(20_000) })).json();
+      rdapBootstrap = new Map();
+      for (const [tlds, urls] of j.services) for (const t of tlds) rdapBootstrap.set(t, urls.find((u) => u.startsWith('https')) || urls[0]);
+    } catch (e) {
+      log('RDAP: не удалось загрузить реестр IANA', e.message);
+      rdapBootstrap = new Map();
+    }
+  }
+  return rdapBootstrap.get(tld);
+}
+
 async function rdap(domain) {
+  const base = await rdapBase(domain.split('.').pop());
+  if (!base) return null;
   try {
-    const res = await fetch(`https://rdap.org/domain/${encodeURIComponent(domain)}`, {
-      headers: { Accept: 'application/rdap+json' },
+    const res = await fetch(`${base.replace(/\/$/, '')}/domain/${encodeURIComponent(domain)}`, {
+      headers: { Accept: 'application/rdap+json, application/json' },
       signal: AbortSignal.timeout(20_000),
     });
     if (!res.ok) return null;
@@ -83,7 +101,7 @@ async function rdap(domain) {
     const registrar = j.entities
       ?.find((e) => e.roles?.includes('registrar'))
       ?.vcardArray?.[1]?.find((v) => v[0] === 'fn')?.[3];
-    return { created: ev('registration'), expires: ev('expiration'), registrar: registrar || null };
+    return { created: ev('registration'), expires: ev('expiration'), registrar: registrar || null, url: res.url };
   } catch {
     return null;
   }
@@ -126,7 +144,7 @@ async function collectFacts(r) {
     facts.push({
       label: 'Домен зарегистрирован',
       value: `${ruDate(whois.created)} (${age < 1 ? 'меньше месяца' : `${age} мес.`} назад)`,
-      source: { title: 'RDAP', url: `https://rdap.org/domain/${domain}` },
+      source: { title: 'RDAP', url: whois.url },
     });
   }
   if (whois?.registrar) facts.push({ label: 'Регистратор домена', value: whois.registrar });

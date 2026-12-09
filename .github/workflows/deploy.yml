@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      indexnow_all:
+        description: 'Отправить в Яндекс (IndexNow) все страницы сайта, а не только новые'
+        type: boolean
+        default: false
   # Вызывается из конвейера страниц после публикации новых компаний.
   workflow_call:
 
@@ -80,6 +85,13 @@ jobs:
           protocol: ftps
           local-dir: ./dist/
           server-dir: ${{ vars.FTP_DIR || 'public_html/' }}
+
+      - name: Сообщить Яндексу о новых страницах (IndexNow)
+        if: steps.ftp1.outcome == 'success' || steps.ftp2.outcome == 'success' || steps.ftp3.outcome == 'success'
+        run: node scripts/indexnow.mjs
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://rubroker.info' }}
+          INDEXNOW_ALL: ${{ inputs.indexnow_all && '1' || '0' }}
 
       - name: Итог выкладки
         if: steps.ftp1.outcome != 'success' && steps.ftp2.outcome != 'success' && steps.ftp3.outcome != 'success'

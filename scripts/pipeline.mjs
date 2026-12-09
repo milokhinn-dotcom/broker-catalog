@@ -50,7 +50,7 @@ const SIGN_TO_CATEGORY = [
 //  - юрлица и ИП (реальные люди и компании — отдельный риск, решим позже);
 //  - записи «использует данные легального участника» (клоны: страница по имени задела бы настоящую компанию);
 //  - нелегальных кредиторов и страхование (не наша тематика).
-function selectCandidates(rc, state) {
+function selectCandidates(rc, state, hot = new Set(), knownDomains = new Set()) {
   return rc
     .filter((r) => r.OrgType === 'Интернет-проект' && r.Site && !r.Closed)
     .filter((r) => !/легального участника/i.test(r.Comment || ''))
@@ -60,7 +60,66 @@ function selectCandidates(rc, state) {
       const s = state.records[r.Id];
       return !s || (s.status === 'rejected' && s.attempts < MAX_ATTEMPTS);
     })
-    .sort((a, b) => b.DT.localeCompare(a.DT) || b.Id - a.Id);
+    // Дубли: если любой сайт записи уже есть на опубликованной странице (зеркало того же проекта) — пропускаем.
+    .filter((r) => !splitSites(r.Site).some((site) => knownDomains.has(rootDomain(site))))
+    .map((r) => ({ ...r, hot: [...recordKeys(r)].some((k) => hot.has(k)) }))
+    .sort((a, b) => Number(b.hot) - Number(a.hot) || b.DT.localeCompare(a.DT) || b.Id - a.Id);
+}
+
+// ---------- 1б. Приоритет по сайтмапам конкурентов ----------
+// Из сайтмапов берём только последний сегмент адреса (слаг вроде /brokers/acerra).
+// Совпавшие со списком ЦБ записи обрабатываем первыми: о них уже ищут.
+
+const normKey = (s) => String(s || '').toLowerCase().replace(/^www\./, '').replace(/[^a-z0-9]/g, '');
+
+async function fetchText(url) {
+  const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; catalog-bot/1.0)' }, signal: AbortSignal.timeout(30_000) });
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  return res.text();
+}
+
+async function loadCompetitorSlugs() {
+  let cfg;
+  try { cfg = JSON.parse(await fs.readFile(path.join(ROOT, 'scripts/sources.json'), 'utf8')); } catch { return new Set(); }
+  const slugs = new Set();
+  const childRe = new RegExp(cfg.latestChildPattern || 'post-sitemap(\\d+)\\.xml');
+  for (const url of cfg.sitemaps || []) {
+    try {
+      let xml = await fetchText(url);
+      let urls = [xml];
+      if (/<sitemapindex/i.test(xml)) {
+        // Индекс: берём самые свежие дочерние сайтмапы (наибольший номер).
+        const children = [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map((m) => m[1]);
+        const numbered = children.filter((c) => childRe.test(c)).sort((a, b) => Number(b.match(childRe)[1]) - Number(a.match(childRe)[1]));
+        const pick = (numbered.length ? numbered : children).slice(0, cfg.latestChildCount || 2);
+        urls = await Promise.all(pick.map(fetchText));
+      }
+      let n = 0;
+      for (const part of urls) {
+        for (const m of part.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)) {
+          const seg = m[1].replace(/\/+$/, '').split('/').pop();
+          const key = normKey(seg);
+          if (key.length >= 6) { slugs.add(key); n++; }
+        }
+      }
+      log(`Сайтмап ${url}: ${n} адресов`);
+    } catch (e) {
+      log(`Сайтмап ${url}: не удалось загрузить (${e.message})`);
+    }
+  }
+  return slugs;
+}
+
+// Ключи записи ЦБ для сравнения со слагами: название и имена доменов без зоны.
+function recordKeys(r) {
+  const keys = new Set([normKey(r.Name)]);
+  for (const site of splitSites(r.Site || '')) {
+    const host = rootDomain(site);
+    keys.add(normKey(host));
+    keys.add(normKey(host.split('.').slice(0, -1).join('.')));
+  }
+  keys.delete('');
+  return keys;
 }
 
 // ---------- 2. Факты без ИИ ----------
@@ -248,12 +307,15 @@ async function main() {
 
   const rc = await loadCbr();
   log(`Список ЦБ: ${rc.length} записей`);
-  const candidates = selectCandidates(rc, state);
-  log(`Кандидатов: ${candidates.length}, лимит за запуск: ${LIMIT}`);
+  const hot = await loadCompetitorSlugs();
+  const knownDomains = new Set(existing.flatMap((c) => c.domains.map(rootDomain)));
+  const candidates = selectCandidates(rc, state, hot, knownDomains);
+  log(`Кандидатов: ${candidates.length} (из них есть у конкурентов: ${candidates.filter((c) => c.hot).length}), лимит за запуск: ${LIMIT}`);
 
   if (!process.env.OPENAI_API_KEY) {
     log('OPENAI_API_KEY не задан: генерация пропущена, ничего не публикуется.');
-    for (const r of candidates.slice(0, 3)) {
+    log('  первые кандидаты:', candidates.slice(0, 8).map((c) => `${c.Name}${c.hot ? ' [конкуренты]' : ''}`).join(' | '));
+    for (const r of candidates.slice(0, 2)) {
       const f = await collectFacts(r);
       log(`  пример фактов для ${r.Name}:`, JSON.stringify(f.raw));
     }
@@ -270,6 +332,7 @@ async function main() {
     if (apiErrorsInRow >= 3) { log('3 ошибки OpenAI подряд, остановка. Проверьте ключ, модель и баланс.'); break; }
     tries++;
     const prev = state.records[r.Id] || { attempts: 0 };
+    if (splitSites(r.Site).some((site) => knownDomains.has(rootDomain(site)))) continue;
     try {
       const f = await collectFacts(r);
       let slug = slugify(f.domain);
@@ -320,10 +383,11 @@ async function main() {
 
       if (!DRY) await fs.writeFile(path.join(OUT_DIR, `${slug}.json`), JSON.stringify(company, null, 2) + '\n');
       existing.push(company);
+      f.sites.forEach((site) => knownDomains.add(rootDomain(site)));
       usedSlugs.add(slug);
       state.records[r.Id] = { status: 'published', slug, at: today };
       published++;
-      log(`✓ ${r.Name} → /${company.category}/${slug}/`);
+      log(`✓ ${r.Name}${r.hot ? ' [есть у конкурентов]' : ''} → /${company.category}/${slug}/`);
     } catch (e) {
       rejected++;
       state.records[r.Id] = { status: 'rejected', attempts: prev.attempts + 1, problems: [String(e.message)], at: today };

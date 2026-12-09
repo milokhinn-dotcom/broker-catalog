@@ -173,10 +173,11 @@ async function collectFacts(r) {
 const SYSTEM_PROMPT = `Ты пишешь справочные страницы для русскоязычного сайта, который помогает людям проверить финансовую компанию.
 Правила, которые нельзя нарушать:
 - Используй ТОЛЬКО факты из переданного JSON. Не придумывай даты, суммы, адреса, лицензии, отзывы, людей и события.
-- Не называй компанию мошенниками, скамом, разводом, лохотроном. Пиши нейтрально: «по данным Банка России у проекта выявлены признаки…».
+- Запрещённые слова — нигде в тексте, даже в общих советах и про других людей: «мошенник», «мошенничество», «мошеннический», «скам», «развод», «лохотрон», «аферист», «кидалово». Вместо них: «недобросовестные компании», «нелегальные проекты», «посредники, обещающие вернуть деньги».
+- Про сам проект пиши нейтрально: «по данным Банка России у проекта выявлены признаки…».
 - Не обещай возврат денег и не используй слово «гарантируем».
 - Любую дату пиши словами в том же виде, что в фактах (например «8 декабря 2026»), числа не меняй.
-- Упоминай только сайты из списка sites.
+- Не упоминай никакие сайты и домены, кроме перечисленных в sites (не пиши адреса регистраторов, ЦБ и других сервисов — называй их словами).
 - Простой язык, короткие абзацы, без канцелярита и без воды.
 Ответ — строго JSON.`;
 
@@ -197,20 +198,25 @@ ${JSON.stringify(raw, null, 2)}
     {"heading": "Если вы уже перевели деньги", "body": "чарджбэк через банк, заявление в полицию, обращение в Банк России, не платить «возвратчикам» за предоплату"}
   ]
 }
-Заголовки можно перефразировать. Абзацы в body разделяй пустой строкой. Общий объём 2500–4500 символов.`;
+Заголовки можно перефразировать. В каждом разделе 2–3 абзаца, абзацы разделяй пустой строкой. Общий объём ОБЯЗАТЕЛЬНО не меньше 3000 символов (лучше 3500–4500).`;
 }
 
-async function generate(raw, baseCategory) {
+async function generate(raw, baseCategory, previous = null, problems = []) {
+  const messages = [
+    { role: 'system', content: SYSTEM_PROMPT },
+    { role: 'user', content: userPrompt(raw, baseCategory) },
+  ];
+  if (previous) {
+    messages.push({ role: 'assistant', content: JSON.stringify(previous) });
+    messages.push({ role: 'user', content: `Автопроверка нашла проблемы: ${problems.join('; ')}. Исправь их и верни полный JSON заново, соблюдая все правила.` });
+  }
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: MODEL,
       response_format: { type: 'json_object' },
-      messages: [
-        { role: 'system', content: SYSTEM_PROMPT },
-        { role: 'user', content: userPrompt(raw, baseCategory) },
-      ],
+      messages,
     }),
     signal: AbortSignal.timeout(120_000),
   });
@@ -271,15 +277,7 @@ async function main() {
       if (!slug) throw new Error('пустой slug');
       if (usedSlugs.has(slug)) slug = `${slug}-${r.Id}`;
 
-      let out;
-      try {
-        out = await generate(f.raw, r.baseCategory);
-        apiErrorsInRow = 0;
-      } catch (e) {
-        apiErrorsInRow++;
-        throw e;
-      }
-      const company = {
+      const build = (out) => ({
         slug,
         category: out.category,
         name: r.Name,
@@ -291,9 +289,28 @@ async function main() {
         sections: (out.sections || []).map((s) => ({ heading: String(s.heading || '').trim(), body: String(s.body || '').trim() })),
         cbrId: r.Id,
         sources: { cbr: `https://www.cbr.ru/inside/warning-list/detail/?id=${r.Id}` },
+      });
+      const ask = async (prevOut, probs) => {
+        try {
+          const o = await generate(f.raw, r.baseCategory, prevOut, probs);
+          apiErrorsInRow = 0;
+          return o;
+        } catch (e) {
+          apiErrorsInRow++;
+          throw e;
+        }
       };
 
-      const problems = runChecks(company, f, existing);
+      // Первая попытка, и если проверки не прошли — одна попытка исправить с подсказкой.
+      let out = await ask();
+      let company = build(out);
+      let problems = runChecks(company, f, existing);
+      if (problems.length) {
+        log(`  ↻ ${r.Name}: исправляю (${problems.join('; ')})`);
+        out = await ask(out, problems);
+        company = build(out);
+        problems = runChecks(company, f, existing);
+      }
       if (problems.length) {
         rejected++;
         state.records[r.Id] = { status: 'rejected', attempts: prev.attempts + 1, problems, at: today };

@@ -1,0 +1,77 @@
+name: Добавить компанию
+
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: 'Сайт компании (например example.com)'
+        required: true
+      name:
+        description: 'Название (необязательно, иначе возьмём из списка ЦБ или домен)'
+        required: false
+      category:
+        description: 'Раздел'
+        type: choice
+        options: [auto, brokers, investments, exchanges, wallets]
+        default: auto
+      note:
+        description: 'На чём сделать акцент в тексте (необязательно)'
+        required: false
+
+# Та же очередь, что у ежедневной генерации, чтобы запуски не мешали друг другу.
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Создать страницу
+        run: node scripts/pipeline.mjs
+        env:
+          ADD_SITE: ${{ inputs.site }}
+          ADD_NAME: ${{ inputs.name }}
+          ADD_CATEGORY: ${{ inputs.category }}
+          ADD_NOTE: ${{ inputs.note }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://rubroker.info' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+      - name: Сохранить страницу
+        id: commit
+        env:
+          SITE: ${{ inputs.site }}
+        run: |
+          git config user.name "pages-bot"
+          git config user.email "pages-bot@users.noreply.github.com"
+          git add src/data/companies data
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "Компания добавлена вручную: ${SITE}"
+            git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    needs: add
+    if: needs.add.outputs.changed == 'true'
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit

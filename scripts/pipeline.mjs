@@ -262,6 +262,7 @@ const SYSTEM_PROMPT = `Ты пишешь справочные страницы �
 Ответ — строго JSON.`;
 
 function userPrompt(raw, baseCategory) {
+  if (raw.cbrFound === false) return manualPrompt(raw, baseCategory);
   return `Факты о проекте:
 ${JSON.stringify(raw, null, 2)}
 
@@ -276,6 +277,33 @@ ${JSON.stringify(raw, null, 2)}
     {"heading": "Что означает запись в списке Банка России", "body": "объясни признаки из cbrSigns простыми словами"},
     {"heading": "На что обратить внимание", "body": "по фактам о домене и сайте; если фактов нет — общие признаки риска"},
     {"heading": "Если вы уже перевели деньги", "body": "чарджбэк через банк, заявление в полицию, обращение в Банк России, не платить «возвратчикам» за предоплату"}
+  ]
+}
+Заголовки можно перефразировать. В каждом разделе 2–3 абзаца, абзацы разделяй пустой строкой. Общий объём ОБЯЗАТЕЛЬНО не меньше 3000 символов (лучше 3500–4500).`;
+}
+
+// Компания, добавленная вручную и не найденная в списке Банка России: нейтральный тон.
+function manualPrompt(raw, baseCategory) {
+  return `Факты о проекте:
+${JSON.stringify(raw, null, 2)}
+
+ВАЖНО: этого проекта НЕТ в списке предупреждений Банка России (cbrFound: false). Поэтому:
+- не называй сам проект мошенническим, скамом или пирамидой и не утверждай, что он нарушает закон;
+- пиши нейтрально: что известно из открытых данных, как проверить компанию самостоятельно, на какие общие признаки риска смотреть;
+- отсутствие в списке ЦБ не означает, что у компании есть лицензия; так и объясни;
+- общие признаки мошенничества можно описывать как общие советы читателю, не про этот проект.
+${raw.editorNote ? `Тема, на которой редакция просит сделать акцент (это не факт, утверждений из неё не делай): ${raw.editorNote}\n` : ''}
+Раздел сайта по умолчанию: "${baseCategory}". Если из названия и сайтов явно следует криптобиржа — "exchanges", криптокошелёк — "wallets". Иначе оставь раздел по умолчанию.
+
+Верни JSON:
+{
+  "category": "brokers" | "investments" | "exchanges" | "wallets",
+  "summary": "2–3 предложения: что за проект и что показала проверка по открытым данным",
+  "sections": [
+    {"heading": "Что известно о проекте", "body": "..."},
+    {"heading": "Проверка по открытым данным", "body": "список Банка России, реестры лицензий на cbr.ru, данные о домене"},
+    {"heading": "На что обратить внимание", "body": "по фактам о домене и сайте и общие признаки риска"},
+    {"heading": "Если вы уже перевели деньги и не можете их вернуть", "body": "чарджбэк через банк, заявление в полицию, обращение в Банк России, не платить «возвратчикам» за предоплату"}
   ]
 }
 Заголовки можно перефразировать. В каждом разделе 2–3 абзаца, абзацы разделяй пустой строкой. Общий объём ОБЯЗАТЕЛЬНО не меньше 3000 символов (лучше 3500–4500).`;
@@ -392,6 +420,69 @@ async function sendReport(report, queueLeft) {
   }
 }
 
+// ---------- Текст страницы: генерация и починка ----------
+
+let apiErrorsInRow = 0;
+const ask = async (fn) => {
+  try {
+    const o = await fn();
+    apiErrorsInRow = 0;
+    return o;
+  } catch (e) {
+    if (e.api) apiErrorsInRow++;
+    throw e;
+  }
+};
+
+// Пишет текст и чинит его, пока не пройдут проверки (до REPAIR_ROUNDS раундов).
+// build(out) собирает объект страницы из ответа модели.
+async function writePage(name, baseCategory, f, build, existing) {
+  let out = await ask(() => generate(f.raw, baseCategory));
+  let company = build(out);
+  let problems = runChecks(company, f, existing);
+  let repaired = false;
+  for (let round = 0; problems.length && round < REPAIR_ROUNDS; round++) {
+    repaired = true;
+    log(`  ↻ ${name}: чиню (${problems.join('; ')})`);
+    // 1) Чужие сайты просто вырезаем, без ИИ.
+    if (problems.some((p) => p.startsWith('сайт не из фактов'))) {
+      out = { ...out, summary: stripForeignDomains(String(out.summary || ''), f), sections: (out.sections || []).map((s) => ({ ...s, body: stripForeignDomains(String(s.body || ''), f) })) };
+    }
+    // 2) Дубль — пишем заново с другой структурой и подачей.
+    else if (problems.some((p) => p.startsWith('текст слишком похож'))) {
+      out = await ask(() => generate(f.raw, baseCategory, 'текст другой страницы получился слишком похожим. Выбери другую структуру и подачу: другие заголовки, другой порядок мыслей, начни с другого факта, не используй типовые фразы.'));
+    }
+    // 3) Факты (даты, годы, суммы, запрещённые фразы) — переписываем только проблемные разделы.
+    else if (contentProblems(company.summary + '\n' + company.sections.map((s) => s.body).join('\n'), f).length) {
+      const items = [];
+      const sp = contentProblems(company.summary, f);
+      if (sp.length) items.push({ key: 'summary', problems: sp });
+      company.sections.forEach((s, i) => {
+        const pr = contentProblems(`${s.heading}\n${s.body}`, f);
+        if (pr.length) items.push({ key: `section_${i}`, problems: pr });
+      });
+      const parts = await ask(() => rewriteSections(f.raw, baseCategory, out, items));
+      out = { ...out, sections: [...(out.sections || [])] };
+      if (typeof parts.summary === 'string') out.summary = parts.summary;
+      for (const [k, v] of Object.entries(parts)) {
+        const i = Number(k.replace('section_', ''));
+        if (k.startsWith('section_') && out.sections[i] && typeof v === 'string') out.sections[i] = { ...out.sections[i], body: v };
+      }
+    }
+    // 4) Объём или структура — дописать/сократить; если совсем пусто — написать заново.
+    else if (problems.some((p) => p.startsWith('слишком много текста'))) {
+      out = await ask(() => resize(f.raw, baseCategory, out, false));
+    } else if (company.sections.length < 3 || !company.summary) {
+      out = await ask(() => generate(f.raw, baseCategory));
+    } else {
+      out = await ask(() => resize(f.raw, baseCategory, out, true));
+    }
+    company = build(out);
+    problems = runChecks(company, f, existing);
+  }
+  return { company, problems, repaired };
+}
+
 // ---------- Запуск ----------
 
 async function main() {
@@ -421,7 +512,7 @@ async function main() {
   // Защита от бесконечного прогона: не больше LIMIT*3 попыток за запуск,
   // и остановка после 3 ошибок OpenAI подряд (неверный ключ, модель, лимиты).
   const MAX_TRIES = LIMIT * 3;
-  let published = 0, rejected = 0, tries = 0, apiErrorsInRow = 0;
+  let published = 0, rejected = 0, tries = 0;
   const report = { published: [], rejected: [], stopReason: '' };
   for (const r of candidates) {
     if (published >= LIMIT) break;
@@ -449,61 +540,8 @@ async function main() {
         cbrId: r.Id,
         sources: { cbr: `https://www.cbr.ru/inside/warning-list/detail/?id=${r.Id}` },
       });
-      const ask = async (fn) => {
-        try {
-          const o = await fn();
-          apiErrorsInRow = 0;
-          return o;
-        } catch (e) {
-          if (e.api) apiErrorsInRow++;
-          throw e;
-        }
-      };
+      const { company, problems, repaired } = await writePage(r.Name, r.baseCategory, f, build, existing);
 
-      // Генерация и починка вместо отклонения.
-      let out = await ask(() => generate(f.raw, r.baseCategory));
-      let company = build(out);
-      let problems = runChecks(company, f, existing);
-      let repaired = false;
-      for (let round = 0; problems.length && round < REPAIR_ROUNDS; round++) {
-        repaired = true;
-        log(`  ↻ ${r.Name}: чиню (${problems.join('; ')})`);
-        // 1) Чужие сайты просто вырезаем, без ИИ.
-        if (problems.some((p) => p.startsWith('сайт не из фактов'))) {
-          out = { ...out, summary: stripForeignDomains(String(out.summary || ''), f), sections: (out.sections || []).map((s) => ({ ...s, body: stripForeignDomains(String(s.body || ''), f) })) };
-        }
-        // 2) Дубль — пишем заново с другой структурой и подачей.
-        else if (problems.some((p) => p.startsWith('текст слишком похож'))) {
-          out = await ask(() => generate(f.raw, r.baseCategory, 'текст другой страницы получился слишком похожим. Выбери другую структуру и подачу: другие заголовки, другой порядок мыслей, начни с другого факта, не используй типовые фразы.'));
-        }
-        // 3) Факты (даты, годы, суммы, запрещённые фразы) — переписываем только проблемные разделы.
-        else if (contentProblems(company.summary + '\n' + company.sections.map((s) => s.body).join('\n'), f).length) {
-          const items = [];
-          const sp = contentProblems(company.summary, f);
-          if (sp.length) items.push({ key: 'summary', problems: sp });
-          company.sections.forEach((s, i) => {
-            const pr = contentProblems(`${s.heading}\n${s.body}`, f);
-            if (pr.length) items.push({ key: `section_${i}`, problems: pr });
-          });
-          const parts = await ask(() => rewriteSections(f.raw, r.baseCategory, out, items));
-          out = { ...out, sections: [...(out.sections || [])] };
-          if (typeof parts.summary === 'string') out.summary = parts.summary;
-          for (const [k, v] of Object.entries(parts)) {
-            const i = Number(k.replace('section_', ''));
-            if (k.startsWith('section_') && out.sections[i] && typeof v === 'string') out.sections[i] = { ...out.sections[i], body: v };
-          }
-        }
-        // 4) Объём или структура — дописать/сократить; если совсем пусто — написать заново.
-        else if (problems.some((p) => p.startsWith('слишком много текста'))) {
-          out = await ask(() => resize(f.raw, r.baseCategory, out, false));
-        } else if (company.sections.length < 3 || !company.summary) {
-          out = await ask(() => generate(f.raw, r.baseCategory));
-        } else {
-          out = await ask(() => resize(f.raw, r.baseCategory, out, true));
-        }
-        company = build(out);
-        problems = runChecks(company, f, existing);
-      }
       if (problems.length) {
         rejected++;
         const attempt = prev.attempts + 1;
@@ -544,7 +582,120 @@ async function main() {
   await sendReport(report, candidates.length);
 }
 
-main().catch((e) => {
+// ---------- Ручное добавление компании ----------
+// ADD_SITE=example.com [ADD_NAME=...] [ADD_CATEGORY=brokers] [ADD_NOTE=...]
+// Если сайт есть в списке Банка России — обычная страница по записи ЦБ.
+// Если нет — нейтральная страница по открытым данным (статус «Проверка продолжается»).
+
+async function addManual() {
+  const site = splitSites(process.env.ADD_SITE || '')[0];
+  if (!site) throw new Error('Не указан сайт компании');
+  const domain = rootDomain(site);
+  const category = ['brokers', 'investments', 'exchanges', 'wallets'].includes(process.env.ADD_CATEGORY) ? process.env.ADD_CATEGORY : '';
+  if (!process.env.OPENAI_API_KEY) throw new Error('OPENAI_API_KEY не задан');
+
+  await fs.mkdir(OUT_DIR, { recursive: true });
+  const state = await readJson(STATE_FILE, { records: {} });
+  const existing = await loadExisting();
+  const dup = existing.find((c) => c.domains.some((d) => rootDomain(d) === domain));
+  if (dup) {
+    log(`Страница уже есть: ${SITE_URL}/${dup.category}/${dup.slug}/`);
+    await summary(`Компания **${domain}** уже есть на сайте: ${SITE_URL}/${dup.category}/${dup.slug}/`);
+    return;
+  }
+
+  let rc = [];
+  try { rc = await loadCbr(); } catch (e) { log(`Список ЦБ недоступен (${e.message}), продолжаю без него`); }
+  const hit = rc.find((r) => r.Site && splitSites(r.Site).some((s) => rootDomain(s) === domain));
+
+  let r, f, status;
+  if (hit) {
+    r = { ...hit, Name: process.env.ADD_NAME || hit.Name, baseCategory: category || SIGN_TO_CATEGORY.find(([re]) => re.test(hit.Sign || ''))?.[1] || 'investments' };
+    f = await collectFacts(r);
+    status = 'cbr_warning';
+    log(`${domain} найден в списке Банка России (запись ${hit.Id})`);
+  } else {
+    r = { Id: null, Name: process.env.ADD_NAME || domain, Site: site, baseCategory: category || 'brokers' };
+    f = await collectManualFacts(r, site);
+    status = 'checking';
+    log(`${domain} в списке Банка России не найден, страница по открытым данным`);
+  }
+  if (process.env.ADD_NOTE) f.raw.editorNote = String(process.env.ADD_NOTE).slice(0, 300);
+
+  const usedSlugs = new Set(existing.map((c) => c.slug));
+  let slug = slugify(domain);
+  if (usedSlugs.has(slug)) slug = `${slug}-${Date.now().toString(36)}`;
+  const build = (out) => ({
+    slug,
+    category: category || out.category,
+    name: r.Name,
+    domains: f.sites,
+    status,
+    checkedAt: today,
+    summary: String(out.summary || '').trim(),
+    facts: f.facts,
+    sections: (out.sections || []).map((s) => ({ heading: String(s.heading || '').trim(), body: String(s.body || '').trim() })),
+    ...(hit ? { cbrId: hit.Id, sources: { cbr: `https://www.cbr.ru/inside/warning-list/detail/?id=${hit.Id}` } } : { manual: true }),
+  });
+
+  const { company, problems } = await writePage(r.Name, r.baseCategory, f, build, existing);
+  if (problems.length) {
+    const msg = `Не удалось добавить ${domain}: текст не прошёл проверки (${problems.join('; ')}). Запустите ещё раз.`;
+    await summary(msg);
+    throw new Error(msg);
+  }
+  if (!DRY) {
+    await fs.writeFile(path.join(OUT_DIR, `${slug}.json`), JSON.stringify(company, null, 2) + '\n');
+    state.records[hit ? hit.Id : `manual:${domain}`] = { status: 'published', slug, at: today, manual: true };
+    await fs.writeFile(STATE_FILE, JSON.stringify(state, null, 1) + '\n');
+  }
+  const url = `${SITE_URL}/${company.category}/${slug}/`;
+  log(`✓ ${r.Name} → ${url}`);
+  await summary(`## Компания добавлена: [${r.Name}](${url})\n\n${hit ? 'Найдена в списке Банка России.' : 'В списке Банка России не найдена: страница нейтральная, статус «Проверка продолжается».'} Страница появится на сайте после выкладки (пара минут).`);
+  await telegram(`➕ Компания добавлена вручную: ${r.Name} — ${url}`);
+}
+
+async function collectManualFacts(r, site) {
+  const sites = [site];
+  const domain = rootDomain(site);
+  const [whois, status] = isTelegram(site) ? [null, null] : await Promise.all([rdap(domain), siteStatus(domain)]);
+  const facts = [
+    { label: 'Список Банка России', value: `Не найдена на ${ruDate(today)}`, source: { title: 'cbr.ru', url: 'https://www.cbr.ru/inside/warning-list/' } },
+  ];
+  if (whois?.created) {
+    const age = monthsBetween(whois.created, today);
+    facts.push({ label: 'Домен зарегистрирован', value: `${ruDate(whois.created)} (${age < 1 ? 'меньше месяца' : `${age} мес.`} назад)`, source: { title: 'RDAP', url: whois.url } });
+  }
+  if (whois?.registrar) facts.push({ label: 'Регистратор домена', value: whois.registrar });
+  if (status) facts.push({ label: `Сайт ${domain} на ${ruDate(today)}`, value: status });
+  return {
+    raw: { name: r.Name, sites, cbrFound: false, domainCreated: whois?.created || null, registrar: whois?.registrar || null, siteStatus: status, checkedAt: today },
+    facts,
+    domain,
+    sites,
+  };
+}
+
+async function summary(md) {
+  if (process.env.GITHUB_STEP_SUMMARY) await fs.appendFile(process.env.GITHUB_STEP_SUMMARY, md + '\n');
+}
+
+async function telegram(text) {
+  const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID;
+  if (!token || !chat || DRY) return;
+  try {
+    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chat, text, disable_web_page_preview: true }),
+      signal: AbortSignal.timeout(15_000),
+    });
+  } catch (e) {
+    log(`Telegram: не удалось отправить (${e.message})`);
+  }
+}
+
+(process.env.ADD_SITE ? addManual() : main()).catch((e) => {
   console.error(e);
   process.exit(1);
 });

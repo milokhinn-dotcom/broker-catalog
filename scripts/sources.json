@@ -1,0 +1,10 @@
+{
+  "_comment": "Сайтмапы сайтов той же тематики. Берём из них только слаги адресов, чтобы раньше обработать компании из списка Банка России, о которых уже пишут. Тексты оттуда не используются.",
+  "sitemaps": [
+    "https://rusbroker.com/sitemap.xml",
+    "https://inqual.info/sitemap.xml",
+    "https://vklader.com/sitemap.xml"
+  ],
+  "latestChildPattern": "post-sitemap(\\d+)\\.xml",
+  "latestChildCount": 2
+}

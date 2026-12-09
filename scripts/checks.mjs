@@ -6,8 +6,27 @@ const CATEGORIES = ['brokers', 'investments', 'exchanges', 'wallets'];
 // Запрещены только обещания от нашего имени.
 const BANNED = /гарантир(ую|уем|ованн)|100\s*%\s*возврат/i;
 const MONTHS = 'января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря';
-// Сайты, которые можно упоминать всегда (госорганы и справочные ресурсы).
-const SAFE_DOMAINS = /(^|\.)(cbr\.ru|gosuslugi\.ru|mvd\.ru|xn--b1aew\.xn--p1ai|rdap\.org|nalog\.gov\.ru|t\.me)$/i;
+// Полезные официальные источники, которые можно упоминать всегда.
+// Список общий с промптом (scripts/pipeline.mjs). Остальные домены отклоняются,
+// чтобы в текст не попали выдуманные адреса и сайты конкурентов.
+export const TRUSTED_SOURCES = [
+  'cbr.ru',          // Банк России, реестры и интернет-приёмная
+  'fincult.info',    // Финансовая культура (проект Банка России)
+  'gosuslugi.ru',    // Госуслуги
+  'mvd.ru',          // МВД
+  'мвд.рф',
+  'nalog.gov.ru',    // ФНС: проверка юрлиц
+  'egrul.nalog.ru',
+  'consultant.ru',   // законы и разъяснения
+  'garant.ru',
+  'rospotrebnadzor.ru',
+  'genproc.gov.ru',  // Генпрокуратура
+  'fssp.gov.ru',
+];
+const SAFE_DOMAINS = new RegExp(
+  `(^|\\.)(${[...TRUSTED_SOURCES, 'xn--b1aew.xn--p1ai', 'rdap.org', 't.me'].map((d) => d.replace(/\./g, '\\.')).join('|')})$`,
+  'i',
+);
 
 const textOf = (c) => [c.summary, ...c.sections.flatMap((s) => [s.heading, s.body])].join('\n');
 const norm = (s) => s.toLowerCase().replace(/ё/g, 'е');

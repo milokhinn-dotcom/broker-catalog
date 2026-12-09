@@ -245,6 +245,12 @@
    "status": "published",
    "slug": "wld-capital-com",
    "at": "2026-12-09"
+  },
+  "manual:aequitaxes.com": {
+   "status": "published",
+   "slug": "aequitaxes-com",
+   "at": "2026-12-09",
+   "manual": true
   }
  }
 }

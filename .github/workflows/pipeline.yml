@@ -8,9 +8,6 @@ on:
       limit:
         description: Сколько новых страниц создать
         default: '15'
-  # Временно: проверка доступа к cbr.ru на ветке PR (без генерации и без записи).
-  push:
-    branches: [ai-pipeline]
 
 concurrency:
   group: pipeline

@@ -25,6 +25,7 @@ const MODEL = process.env.OPENAI_MODEL || 'gpt-4.1-mini';
 const LIMIT = Number(process.env.DAILY_LIMIT || 15);
 const DRY = process.env.DRY_RUN === '1';
 const MAX_ATTEMPTS = 2;
+const SITE_URL = (process.env.SITE_URL || 'https://rubroker.info').replace(/\/$/, '');
 
 const today = new Date().toISOString().slice(0, 10);
 const log = (...a) => console.log(...a);
@@ -296,6 +297,44 @@ async function loadExisting() {
   return Promise.all(files.map(async (f) => JSON.parse(await fs.readFile(path.join(OUT_DIR, f), 'utf8'))));
 }
 
+// ---------- Отчёт о запуске ----------
+// Сводка на странице запуска в GitHub Actions и короткое сообщение в Telegram
+// (если заданы секреты TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID).
+
+async function sendReport(report, queueLeft) {
+  const p = report.published, r = report.rejected;
+  const md = [
+    `## Генерация страниц: опубликовано ${p.length}, отклонено ${r.length}`,
+    report.stopReason ? `\n**Остановлено:** ${report.stopReason}` : '',
+    p.length ? `\n### Опубликовано\n${p.map((x) => `- [${x.name}](${x.url})${x.hot ? ' — есть у конкурентов' : ''}`).join('\n')}` : '',
+    r.length ? `\n### Отклонено\n${r.map((x) => `- ${x.name}: ${x.why}`).join('\n')}` : '',
+    `\nВ очереди осталось кандидатов: ${queueLeft - p.length}`,
+  ].filter(Boolean).join('\n');
+  if (process.env.GITHUB_STEP_SUMMARY) await fs.appendFile(process.env.GITHUB_STEP_SUMMARY, md + '\n');
+
+  const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID;
+  if (!token || !chat || DRY) return;
+  const lines = [
+    `📊 Генерация страниц ${today}`,
+    `Опубликовано: ${p.length}, отклонено: ${r.length}`,
+    report.stopReason ? `⚠️ Остановлено: ${report.stopReason}` : '',
+    ...p.slice(0, 15).map((x) => `✅ ${x.name} — ${x.url}`),
+    ...r.slice(0, 10).map((x) => `❌ ${x.name}: ${x.why.slice(0, 120)}`),
+    r.length > 10 ? `…и ещё ${r.length - 10} отклонённых` : '',
+  ].filter(Boolean);
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chat, text: lines.join('\n').slice(0, 4000), disable_web_page_preview: true }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!res.ok) log(`Telegram: ответ ${res.status}`);
+  } catch (e) {
+    log(`Telegram: не удалось отправить отчёт (${e.message})`);
+  }
+}
+
 // ---------- Запуск ----------
 
 async function main() {
@@ -326,10 +365,11 @@ async function main() {
   // и остановка после 3 ошибок OpenAI подряд (неверный ключ, модель, лимиты).
   const MAX_TRIES = LIMIT * 3;
   let published = 0, rejected = 0, tries = 0, apiErrorsInRow = 0;
+  const report = { published: [], rejected: [], stopReason: '' };
   for (const r of candidates) {
     if (published >= LIMIT) break;
-    if (tries >= MAX_TRIES) { log(`Достигнут предел попыток (${MAX_TRIES}), остановка.`); break; }
-    if (apiErrorsInRow >= 3) { log('3 ошибки OpenAI подряд, остановка. Проверьте ключ, модель и баланс.'); break; }
+    if (tries >= MAX_TRIES) { report.stopReason = `достигнут предел попыток (${MAX_TRIES})`; log(`Достигнут предел попыток (${MAX_TRIES}), остановка.`); break; }
+    if (apiErrorsInRow >= 3) { report.stopReason = '3 ошибки OpenAI подряд: проверьте ключ, модель и баланс'; log('3 ошибки OpenAI подряд, остановка. Проверьте ключ, модель и баланс.'); break; }
     tries++;
     const prev = state.records[r.Id] || { attempts: 0 };
     if (splitSites(r.Site).some((site) => knownDomains.has(rootDomain(site)))) continue;
@@ -377,6 +417,7 @@ async function main() {
         rejected++;
         state.records[r.Id] = { status: 'rejected', attempts: prev.attempts + 1, problems, at: today };
         log(`✗ ${r.Name}: ${problems.join('; ')}`);
+        report.rejected.push({ name: r.Name, why: problems.join('; ') });
         if (!DRY) await fs.appendFile(REJECT_LOG, JSON.stringify({ id: r.Id, name: r.Name, at: today, problems }) + '\n');
         continue;
       }
@@ -387,11 +428,13 @@ async function main() {
       usedSlugs.add(slug);
       state.records[r.Id] = { status: 'published', slug, at: today };
       published++;
+      report.published.push({ name: r.Name, url: `${SITE_URL}/${company.category}/${slug}/`, hot: !!r.hot });
       log(`✓ ${r.Name}${r.hot ? ' [есть у конкурентов]' : ''} → /${company.category}/${slug}/`);
     } catch (e) {
       rejected++;
       state.records[r.Id] = { status: 'rejected', attempts: prev.attempts + 1, problems: [String(e.message)], at: today };
       log(`✗ ${r.Name}: ошибка ${e.message}`);
+      report.rejected.push({ name: r.Name, why: `ошибка: ${e.message}`.slice(0, 200) });
     }
   }
 
@@ -400,6 +443,7 @@ async function main() {
     await fs.writeFile(STATE_FILE, JSON.stringify(state, null, 1) + '\n');
   }
   log(`Итог: опубликовано ${published}, отклонено ${rejected}`);
+  await sendReport(report, candidates.length);
 }
 
 main().catch((e) => {

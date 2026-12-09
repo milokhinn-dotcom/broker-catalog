@@ -55,14 +55,30 @@ const SIGN_TO_CATEGORY = [
 //  - юрлица и ИП (реальные люди и компании — отдельный риск, решим позже);
 //  - записи «использует данные легального участника» (клоны: страница по имени задела бы настоящую компанию);
 //  - нелегальных кредиторов и страхование (не наша тематика).
+// Мошенники часто делают под каждый сайт новый бренд, а ЦБ сводит их в одну запись.
+// Человек ищет тот бренд или сайт, который его обманул, поэтому такую запись делим:
+// одна страница на каждый сайт, со своим названием и без списка остальной сети.
+// Запись с одним названием и несколькими зеркалами остаётся одной страницей.
+function expandRecord(r) {
+  const names = String(r.Name || '').split(/,\s*/).map((x) => x.trim()).filter(Boolean);
+  const web = splitSites(r.Site || '').filter((x) => !isTelegram(x));
+  if (names.length < 2 || web.length < 2) return [{ ...r, key: String(r.Id) }];
+  return web.map((site) => {
+    const key = normKey(rootDomain(site).split('.')[0]);
+    const match = names.find((n) => normKey(n) && (key.includes(normKey(n)) || normKey(n).includes(key)));
+    return { ...r, Name: match || nameFromDomain(site), Site: site, key: `${r.Id}:${rootDomain(site)}`, split: true };
+  });
+}
+
 function selectCandidates(rc, state, hot = new Set(), knownDomains = new Set()) {
   return rc
     .filter((r) => r.OrgType === 'Интернет-проект' && r.Site && !r.Closed)
     .filter((r) => !/легального участника/i.test(r.Comment || ''))
     .map((r) => ({ ...r, baseCategory: SIGN_TO_CATEGORY.find(([re]) => re.test(r.Sign || ''))?.[1] }))
     .filter((r) => r.baseCategory)
+    .flatMap(expandRecord)
     .filter((r) => {
-      const s = state.records[r.Id];
+      const s = state.records[r.key];
       return !s || s.status === 'rejected'; // не прошедшие повторяются без лимита
     })
     // Дубли: если любой сайт записи уже есть на опубликованной странице (зеркало того же проекта) — пропускаем.
@@ -71,7 +87,7 @@ function selectCandidates(rc, state, hot = new Set(), knownDomains = new Set()) 
     // Сначала повторы (чтобы их не «закопало» очередью), затем то, что есть у конкурентов, затем свежие.
     // «Застрявшие» (STUCK_AFTER+ попыток) тоже повторяются, но не больше 3 за запуск, чтобы не съедать очередь.
     .map((r) => {
-      const s = state.records[r.Id];
+      const s = state.records[r.key];
       return { ...r, retry: s?.status === 'rejected', stuck: s?.status === 'rejected' && s.attempts >= STUCK_AFTER };
     })
     .sort((a, b) => Number(b.retry && !b.stuck) - Number(a.retry && !a.stuck) || Number(b.hot) - Number(a.hot) || b.DT.localeCompare(a.DT) || b.Id - a.Id)
@@ -567,7 +583,7 @@ async function main() {
     if (tries >= MAX_TRIES) { report.stopReason = `достигнут предел попыток (${MAX_TRIES})`; log(`Достигнут предел попыток (${MAX_TRIES}), остановка.`); break; }
     if (apiErrorsInRow >= 3) { report.stopReason = '3 ошибки OpenAI подряд: проверьте ключ, модель и баланс'; log('3 ошибки OpenAI подряд, остановка. Проверьте ключ, модель и баланс.'); break; }
     tries++;
-    const prev = state.records[r.Id] || { attempts: 0 };
+    const prev = state.records[r.key] || { attempts: 0 };
     if (splitSites(r.Site).some((site) => knownDomains.has(rootDomain(site)))) continue;
     try {
       const f = await collectFacts(r);
@@ -593,7 +609,7 @@ async function main() {
       if (problems.length) {
         rejected++;
         const attempt = prev.attempts + 1;
-        state.records[r.Id] = { status: 'rejected', attempts: attempt, problems, at: today };
+        state.records[r.key] = { status: 'rejected', attempts: attempt, problems, at: today };
         log(`✗ ${r.Name} (попытка ${attempt}, повтор в следующем запуске): ${problems.join('; ')}`);
         report.rejected.push({ name: r.Name, attempt, why: problems.join('; '), cbr: `https://www.cbr.ru/inside/warning-list/detail/?id=${r.Id}` });
         if (!DRY) await fs.appendFile(REJECT_LOG, JSON.stringify({ id: r.Id, name: r.Name, at: today, attempt, problems }) + '\n');
@@ -604,7 +620,7 @@ async function main() {
       existing.push(company);
       f.sites.forEach((site) => knownDomains.add(rootDomain(site)));
       usedSlugs.add(slug);
-      state.records[r.Id] = { status: 'published', slug, at: today };
+      state.records[r.key] = { status: 'published', slug, at: today };
       published++;
       report.published.push({ name: company.name, url: `${SITE_URL}/${company.category}/${slug}/`, hot: !!r.hot, repaired });
       log(`✓ ${company.name}${r.hot ? ' [есть у конкурентов]' : ''} → /${company.category}/${slug}/`);
@@ -616,7 +632,7 @@ async function main() {
       }
       rejected++;
       const attempt = prev.attempts + 1;
-      state.records[r.Id] = { status: 'rejected', attempts: attempt, problems: [String(e.message)], at: today };
+      state.records[r.key] = { status: 'rejected', attempts: attempt, problems: [String(e.message)], at: today };
       log(`✗ ${r.Name}: ошибка ${e.message}`);
       report.rejected.push({ name: r.Name, attempt, why: `ошибка: ${e.message}`.slice(0, 200), cbr: `https://www.cbr.ru/inside/warning-list/detail/?id=${r.Id}` });
     }
@@ -659,8 +675,9 @@ async function addManual() {
 
   let r, f, status;
   if (hit) {
-    r = { ...hit, baseCategory: category || SIGN_TO_CATEGORY.find(([re]) => re.test(hit.Sign || ''))?.[1] || 'investments' };
-    f = await collectFacts(r, site);
+    const part = expandRecord(hit).find((x) => splitSites(x.Site).some((s) => rootDomain(s) === domain)) || { ...hit, key: String(hit.Id) };
+    r = { ...part, baseCategory: category || SIGN_TO_CATEGORY.find(([re]) => re.test(hit.Sign || ''))?.[1] || 'investments' };
+    f = await collectFacts(r, part.split ? null : site);
     if (process.env.ADD_NAME) f.name = f.raw.name = process.env.ADD_NAME;
     status = 'cbr_warning';
     log(`${domain} найден в списке Банка России (запись ${hit.Id})`);
@@ -698,7 +715,7 @@ async function addManual() {
   }
   if (!DRY) {
     await fs.writeFile(path.join(OUT_DIR, `${slug}.json`), JSON.stringify(company, null, 2) + '\n');
-    state.records[hit ? hit.Id : `manual:${domain}`] = { status: 'published', slug, at: today, manual: true };
+    state.records[hit ? r.key : `manual:${domain}`] = { status: 'published', slug, at: today, manual: true };
     await fs.writeFile(STATE_FILE, JSON.stringify(state, null, 1) + '\n');
   }
   const url = `${SITE_URL}/${company.category}/${slug}/`;

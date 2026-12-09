@@ -2,13 +2,14 @@
 import { STATUS_LABEL, type Company } from '../data/companies';
 import { CATEGORIES } from '../config';
 import Icon from './Icon.astro';
+import CompanyLogo from './CompanyLogo.astro';
 interface Props { c: Company }
 const { c } = Astro.props;
 const cat = CATEGORIES.find((x) => x.slug === c.category);
 ---
 <a class="card" href={`/${c.category}/${c.slug}/`}>
   <span class="card-top">
-    <span class="card-avatar">{c.name.trim().charAt(0).toUpperCase()}</span>
+    <CompanyLogo name={c.name} slug={c.slug} logo={c.logo} />
     <span>
       <span class="card-name">{c.name}</span><br />
       <span class="card-domain">{c.domains[0]}</span>

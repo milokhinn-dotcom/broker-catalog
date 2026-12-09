@@ -144,7 +144,6 @@ section { margin: 40px 0; }
 .card { display: flex; flex-direction: column; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; text-decoration: none; color: var(--ink); transition: border-color .15s, box-shadow .15s, transform .15s; }
 .card:hover { border-color: rgba(13, 138, 106, .45); box-shadow: var(--shadow); transform: translateY(-2px); color: var(--ink); }
 .card-top { display: flex; align-items: center; gap: 12px; }
-.card-avatar { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 10px; background: var(--neutral-bg); color: var(--ink-2); font-weight: 800; flex: none; }
 .card-name { font-weight: 700; font-size: 1.05rem; line-height: 1.3; }
 .card-domain { color: var(--muted); font-size: .88rem; }
 .card-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .82rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; margin-top: auto; }
@@ -172,7 +171,9 @@ section { margin: 40px 0; }
 .company-head h1 { margin: .2em 0 .35em; }
 .company-head .lead { margin: 14px 0 20px; }
 .company-title { display: flex; align-items: center; gap: 16px; }
-.company-title .card-avatar { width: 56px; height: 56px; font-size: 1.4rem; border-radius: 14px; }
+.company-logo { display: block; flex: none; border-radius: 23%; overflow: hidden; box-shadow: 0 2px 6px rgba(15, 29, 46, .12); }
+.company-logo svg { display: block; width: 100%; height: 100%; }
+img.company-logo { object-fit: contain; background: #fff; }
 .company-checked { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; color: var(--muted); margin-left: 10px; }
 .facts { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .facts caption { text-align: left; font-weight: 700; font-size: 1.15rem; padding: 0 0 12px; }

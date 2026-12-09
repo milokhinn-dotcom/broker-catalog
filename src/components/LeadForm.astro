@@ -1,4 +1,5 @@
 ---
+import { SITE } from '../config';
 // Форма заявки в 2 шага. Отправка в Telegram подключается на неделе 2
 // (переменная PUBLIC_LEAD_ENDPOINT). Без неё форма работает в демо-режиме.
 interface Props { company?: string; variant?: 'check' | 'help'; id?: string }
@@ -44,11 +45,15 @@ const title = variant === 'help' ? 'Уже вложили деньги? Расс
       <input type="checkbox" name="consent_pd" required />
       <span>Согласен на обработку персональных данных в соответствии с <a href="/privacy/" target="_blank">политикой</a></span>
     </label>
-    <label class="consent">
-      <input type="checkbox" name="consent_transfer" required />
-      <span>Согласен на передачу моих данных <a href="/partners/" target="_blank">юридическим компаниям-партнёрам</a> для консультации</span>
-    </label>
-    <p class="muted small">Заявку получит юридическая компания-партнёр и свяжется с вами. Первичная консультация бесплатна. Мы не гарантируем возврат денег и не просим предоплату.</p>
+    {SITE.leadSales && (
+      <label class="consent">
+        <input type="checkbox" name="consent_transfer" required />
+        <span>Согласен на передачу моих данных <a href="/partners/" target="_blank">юридическим компаниям-партнёрам</a> для консультации</span>
+      </label>
+    )}
+    <p class="muted small">{SITE.leadSales
+      ? 'Заявку получит юридическая компания-партнёр и свяжется с вами. Первичная консультация бесплатна. Мы не гарантируем возврат денег и не просим предоплату.'
+      : 'Мы свяжемся с вами и подскажем, что можно сделать в вашей ситуации. Мы не гарантируем возврат денег и не просим предоплату.'}</p>
     <div class="row">
       <button class="btn btn-ghost" type="button" data-back>Назад</button>
       <button class="btn" type="submit">Отправить заявку</button>
@@ -57,7 +62,7 @@ const title = variant === 'help' ? 'Уже вложили деньги? Расс
 
   <div class="done" hidden>
     <div class="lead-title">Заявка принята</div>
-    <p>Юрист-партнёр свяжется с вами в рабочее время. Пока сохраните переписку с компанией и подтверждения платежей.</p>
+    <p>Мы свяжемся с вами в рабочее время. Пока сохраните переписку с компанией и подтверждения платежей.</p>
   </div>
   <p class="error" hidden></p>
 </form>
@@ -84,7 +89,8 @@ const title = variant === 'help' ? 'Уже вложили деньги? Расс
       const data = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
       if (data.website) return; // honeypot
       if (!data.contact?.trim()) { err.textContent = 'Укажите телефон или Telegram.'; err.hidden = false; return; }
-      if (!data.consent_pd || !data.consent_transfer) { err.textContent = 'Нужны оба согласия, иначе мы не сможем передать заявку юристу.'; err.hidden = false; return; }
+      const needTransfer = !!form.querySelector('input[name="consent_transfer"]');
+      if (!data.consent_pd || (needTransfer && !data.consent_transfer)) { err.textContent = 'Отметьте согласие, чтобы отправить заявку.'; err.hidden = false; return; }
 
       const payload = { ...data, page: location.pathname, referrer: document.referrer, utm: location.search };
       const endpoint = form.dataset.endpoint;

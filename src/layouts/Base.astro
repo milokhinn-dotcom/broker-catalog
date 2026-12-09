@@ -97,14 +97,14 @@ const ld: object[] = [
         <div>
           <div class="footer-title">О проекте</div>
           <a href="/how-we-check/">Как мы проверяем</a>
-          <a href="/partners/">Юристы-партнёры</a>
+          {SITE.leadSales && <a href="/partners/">Юристы-партнёры</a>}
           <a href="/privacy/">Политика обработки персональных данных</a>
           <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
         </div>
       </div>
       <div class="wrap muted small">
         {SITE.operator.name ? `${SITE.operator.name}, ИНН ${SITE.operator.inn}${SITE.operator.ogrn ? `, ОГРН ${SITE.operator.ogrn}` : ''}` : ''}
-        <p>Сайт не является Банком России и не оказывает юридических услуг. Заявки передаются юридическим компаниям-партнёрам с вашего согласия.</p>
+        <p>Сайт носит информационный характер, не является Банком России и не оказывает юридических услуг.</p>
       </div>
     </footer>
 

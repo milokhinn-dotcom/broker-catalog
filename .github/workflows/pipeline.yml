@@ -3,8 +3,6 @@ name: Генерация страниц
 on:
   schedule:
     - cron: '0 4 * * *' # каждый день в 04:00 UTC (07:00 МСК)
-  push:
-    branches: [competitor-sitemaps]
   workflow_dispatch:
     inputs:
       limit:

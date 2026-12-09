@@ -376,5 +376,16 @@ img.company-logo { object-fit: contain; background: #fff; }
   .tl-dot { position: absolute; left: 0; top: 4px; }
   .tl-item::before { top: 20px; bottom: -14px; left: 5px; right: auto; width: 1px; height: auto; }
 }
-.company-aside .aside-note { background: var(--bg-alt); border: 0; color: var(--ink-2); }
+
+/* Форма заявки на странице компании — выделяем на спокойном фоне */
+.company-aside .lead-form, .inline-lead .lead-form {
+  border: 1px solid rgba(13, 138, 106, .35);
+  border-top: 4px solid var(--accent);
+  background: linear-gradient(180deg, var(--accent-soft) 0, #fff 140px);
+  box-shadow: 0 2px 4px rgba(10, 112, 88, .06), 0 18px 40px rgba(10, 112, 88, .14);
+}
+.company-aside .lead-form .chips label, .inline-lead .lead-form .chips label,
+.company-aside .lead-form .field input, .inline-lead .lead-form .field input { background: #fff; }
+.company-aside .aside-note { background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--warn); color: var(--ink-2); }
 .company-aside .aside-note .icon { color: var(--warn); }
+.company-layout { padding-bottom: 32px; }

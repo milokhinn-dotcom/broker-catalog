@@ -38,6 +38,9 @@ jobs:
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
           DAILY_LIMIT: ${{ inputs.limit || vars.DAILY_LIMIT || '15' }}
           DRY_RUN: ${{ github.event_name == 'push' && '1' || '0' }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://rubroker.info' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
 
       - name: Commit new pages
         id: commit

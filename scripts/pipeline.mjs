@@ -2,7 +2,10 @@
 // 1) берёт свежие записи из списка Банка России;
 // 2) собирает факты без ИИ (RDAP-данные домена, доступность сайта);
 // 3) просит OpenAI написать текст строго по фактам;
-// 4) прогоняет автопроверки и публикует только прошедшие (JSON в src/data/companies).
+// 4) прогоняет автопроверки; если что-то не так — чинит текст, а не выбрасывает его:
+//    убирает лишние сайты, переписывает только проблемные разделы, просит дописать короткий
+//    текст, при дубле пишет заново с другой подачей. Публикуются только прошедшие проверки.
+// 5) не прошедшие остаются в очереди первыми и повторяются в следующих запусках, без лимита.
 //
 // Переменные окружения:
 //   OPENAI_API_KEY  — обязателен для генерации (без него: только импорт и факты, ничего не публикуется)
@@ -13,7 +16,7 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { runChecks, TRUSTED_SOURCES } from './checks.mjs';
+import { runChecks, contentProblems, stripForeignDomains, TRUSTED_SOURCES } from './checks.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const OUT_DIR = path.join(ROOT, 'src/data/companies');
@@ -24,7 +27,9 @@ const CBR_URL = 'https://www.cbr.ru/inside/warning-list/black-list-json';
 const MODEL = process.env.OPENAI_MODEL || 'gpt-4.1-mini';
 const LIMIT = Number(process.env.DAILY_LIMIT || 15);
 const DRY = process.env.DRY_RUN === '1';
-const MAX_ATTEMPTS = 2;
+const STUCK_AFTER = 5;   // после стольких запусков без успеха компания попадает в отчёт как «застрявшая»
+const REPAIR_ROUNDS = 4; // раундов починки текста за одну попытку
+const SITE_URL = (process.env.SITE_URL || 'https://rubroker.info').replace(/\/$/, '');
 
 const today = new Date().toISOString().slice(0, 10);
 const log = (...a) => console.log(...a);
@@ -58,12 +63,28 @@ function selectCandidates(rc, state, hot = new Set(), knownDomains = new Set()) 
     .filter((r) => r.baseCategory)
     .filter((r) => {
       const s = state.records[r.Id];
-      return !s || (s.status === 'rejected' && s.attempts < MAX_ATTEMPTS);
+      return !s || s.status === 'rejected'; // не прошедшие повторяются без лимита
     })
     // Дубли: если любой сайт записи уже есть на опубликованной странице (зеркало того же проекта) — пропускаем.
     .filter((r) => !splitSites(r.Site).some((site) => knownDomains.has(rootDomain(site))))
     .map((r) => ({ ...r, hot: [...recordKeys(r)].some((k) => hot.has(k)) }))
-    .sort((a, b) => Number(b.hot) - Number(a.hot) || b.DT.localeCompare(a.DT) || b.Id - a.Id);
+    // Сначала повторы (чтобы их не «закопало» очередью), затем то, что есть у конкурентов, затем свежие.
+    // «Застрявшие» (STUCK_AFTER+ попыток) тоже повторяются, но не больше 3 за запуск, чтобы не съедать очередь.
+    .map((r) => {
+      const s = state.records[r.Id];
+      return { ...r, retry: s?.status === 'rejected', stuck: s?.status === 'rejected' && s.attempts >= STUCK_AFTER };
+    })
+    .sort((a, b) => Number(b.retry && !b.stuck) - Number(a.retry && !a.stuck) || Number(b.hot) - Number(a.hot) || b.DT.localeCompare(a.DT) || b.Id - a.Id)
+    .reduce((acc, r) => {
+      if (r.stuck && acc.stuck.length < 3) acc.stuck.push(r); else acc.rest.push(r);
+      return acc;
+    }, { stuck: [], rest: [] });
+}
+
+function orderCandidates({ stuck, rest }) {
+  const fresh = rest.filter((r) => r.retry && !r.stuck);
+  const others = rest.filter((r) => !(r.retry && !r.stuck));
+  return [...fresh, ...stuck, ...others];
 }
 
 // ---------- 1б. Приоритет по сайтмапам конкурентов ----------
@@ -259,28 +280,63 @@ ${JSON.stringify(raw, null, 2)}
 Заголовки можно перефразировать. В каждом разделе 2–3 абзаца, абзацы разделяй пустой строкой. Общий объём ОБЯЗАТЕЛЬНО не меньше 3000 символов (лучше 3500–4500).`;
 }
 
-async function generate(raw, baseCategory, previous = null, problems = []) {
-  const messages = [
-    { role: 'system', content: SYSTEM_PROMPT },
-    { role: 'user', content: userPrompt(raw, baseCategory) },
-  ];
-  if (previous) {
-    messages.push({ role: 'assistant', content: JSON.stringify(previous) });
-    messages.push({ role: 'user', content: `Автопроверка нашла проблемы: ${problems.join('; ')}. Исправь их и верни полный JSON заново, соблюдая все правила.` });
-  }
+async function chat(messages) {
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: MODEL,
-      response_format: { type: 'json_object' },
-      messages,
-    }),
+    body: JSON.stringify({ model: MODEL, response_format: { type: 'json_object' }, messages }),
     signal: AbortSignal.timeout(120_000),
   });
-  if (!res.ok) throw new Error(`OpenAI ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  if (!res.ok) {
+    const e = new Error(`OpenAI ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    e.api = true;
+    throw e;
+  }
   const j = await res.json();
-  return JSON.parse(j.choices[0].message.content);
+  try {
+    return JSON.parse(j.choices[0].message.content);
+  } catch {
+    return {}; // битый JSON — починка ниже это заметит как пустой текст
+  }
+}
+
+const base = (raw, baseCategory) => [
+  { role: 'system', content: SYSTEM_PROMPT },
+  { role: 'user', content: userPrompt(raw, baseCategory) },
+];
+
+// Полный текст. angle — подсказка «напиши иначе» при дубле.
+function generate(raw, baseCategory, angle = '') {
+  const m = base(raw, baseCategory);
+  if (angle) m[1].content += `\n\nВажно: ${angle}`;
+  return chat(m);
+}
+
+// Переписать только указанные разделы, остальное не трогать.
+async function rewriteSections(raw, baseCategory, out, items) {
+  const m = base(raw, baseCategory);
+  m.push({ role: 'assistant', content: JSON.stringify(out) });
+  m.push({
+    role: 'user',
+    content: `Перепиши только эти части, исправив проблемы. Смысл и объём сохрани, правила те же.
+${items.map((x) => `- ${x.key}: ${x.problems.join('; ')}`).join('\n')}
+Верни JSON: {"parts": {${items.map((x) => `"${x.key}": "новый текст"`).join(', ')}}}`,
+  });
+  const r = await chat(m);
+  return r.parts || {};
+}
+
+// Дописать или сократить текст до нужного объёма, сохранив структуру.
+async function resize(raw, baseCategory, out, longer) {
+  const m = base(raw, baseCategory);
+  m.push({ role: 'assistant', content: JSON.stringify(out) });
+  m.push({
+    role: 'user',
+    content: longer
+      ? 'Текст слишком короткий. Дополни каждый раздел (2–3 абзаца, всего 3500–4500 символов) только за счёт пояснений по фактам и практических советов, без новых фактов. Верни полный JSON в том же формате.'
+      : 'Текст слишком длинный. Сократи до 4000–6000 символов, сохранив все разделы и факты. Верни полный JSON в том же формате.',
+  });
+  return chat(m);
 }
 
 // ---------- Утилиты состояния ----------
@@ -296,6 +352,45 @@ async function loadExisting() {
   return Promise.all(files.map(async (f) => JSON.parse(await fs.readFile(path.join(OUT_DIR, f), 'utf8'))));
 }
 
+// ---------- Отчёт о запуске ----------
+// Сводка на странице запуска в GitHub Actions и короткое сообщение в Telegram
+// (если заданы секреты TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID).
+
+async function sendReport(report, queueLeft) {
+  const p = report.published, r = report.rejected, stuck = r.filter((x) => x.attempt >= STUCK_AFTER);
+  const md = [
+    `## Генерация страниц: опубликовано ${p.length}, перенесено на следующий запуск ${r.length}${stuck.length ? `, застряли ${stuck.length}` : ''}`,
+    report.stopReason ? `\n**Остановлено:** ${report.stopReason}` : '',
+    stuck.length ? `\n### ⚠️ Застряли (${STUCK_AFTER}+ попыток, стоит посмотреть)\n${stuck.map((x) => `- ${x.name} (${x.cbr}), попыток ${x.attempt}: ${x.why}`).join('\n')}` : '',
+    p.length ? `\n### Опубликовано\n${p.map((x) => `- [${x.name}](${x.url})${x.hot ? ' — есть у конкурентов' : ''}${x.repaired ? ' — текст исправлен автоматически' : ''}`).join('\n')}` : '',
+    r.length > stuck.length ? `\n### Не прошли проверку, повтор в следующем запуске\n${r.filter((x) => x.attempt < STUCK_AFTER).map((x) => `- ${x.name} (попытка ${x.attempt}): ${x.why}`).join('\n')}` : '',
+    `\nВ очереди осталось кандидатов: ${queueLeft - p.length}`,
+  ].filter(Boolean).join('\n');
+  if (process.env.GITHUB_STEP_SUMMARY) await fs.appendFile(process.env.GITHUB_STEP_SUMMARY, md + '\n');
+
+  const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID;
+  if (!token || !chat || DRY) return;
+  const lines = [
+    `📊 Генерация страниц ${today}`,
+    `Опубликовано: ${p.length}, на повтор: ${r.length}${stuck.length ? `, застряли: ${stuck.length}` : ''}`,
+    report.stopReason ? `⚠️ Остановлено: ${report.stopReason}` : '',
+    ...stuck.slice(0, 10).map((x) => `⚠️ Застряла: ${x.name}, попыток ${x.attempt} — ${x.cbr}\n   ${x.why.slice(0, 150)}`),
+    ...p.slice(0, 15).map((x) => `✅ ${x.name} — ${x.url}`),
+    ...r.filter((x) => x.attempt < STUCK_AFTER).slice(0, 10).map((x) => `🔁 ${x.name} (${x.attempt}): ${x.why.slice(0, 120)}`),
+  ].filter(Boolean);
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chat, text: lines.join('\n').slice(0, 4000), disable_web_page_preview: true }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!res.ok) log(`Telegram: ответ ${res.status}`);
+  } catch (e) {
+    log(`Telegram: не удалось отправить отчёт (${e.message})`);
+  }
+}
+
 // ---------- Запуск ----------
 
 async function main() {
@@ -309,7 +404,7 @@ async function main() {
   log(`Список ЦБ: ${rc.length} записей`);
   const hot = await loadCompetitorSlugs();
   const knownDomains = new Set(existing.flatMap((c) => c.domains.map(rootDomain)));
-  const candidates = selectCandidates(rc, state, hot, knownDomains);
+  const candidates = orderCandidates(selectCandidates(rc, state, hot, knownDomains));
   log(`Кандидатов: ${candidates.length} (из них есть у конкурентов: ${candidates.filter((c) => c.hot).length}), лимит за запуск: ${LIMIT}`);
 
   if (!process.env.OPENAI_API_KEY) {
@@ -326,10 +421,11 @@ async function main() {
   // и остановка после 3 ошибок OpenAI подряд (неверный ключ, модель, лимиты).
   const MAX_TRIES = LIMIT * 3;
   let published = 0, rejected = 0, tries = 0, apiErrorsInRow = 0;
+  const report = { published: [], rejected: [], stopReason: '' };
   for (const r of candidates) {
     if (published >= LIMIT) break;
-    if (tries >= MAX_TRIES) { log(`Достигнут предел попыток (${MAX_TRIES}), остановка.`); break; }
-    if (apiErrorsInRow >= 3) { log('3 ошибки OpenAI подряд, остановка. Проверьте ключ, модель и баланс.'); break; }
+    if (tries >= MAX_TRIES) { report.stopReason = `достигнут предел попыток (${MAX_TRIES})`; log(`Достигнут предел попыток (${MAX_TRIES}), остановка.`); break; }
+    if (apiErrorsInRow >= 3) { report.stopReason = '3 ошибки OpenAI подряд: проверьте ключ, модель и баланс'; log('3 ошибки OpenAI подряд, остановка. Проверьте ключ, модель и баланс.'); break; }
     tries++;
     const prev = state.records[r.Id] || { attempts: 0 };
     if (splitSites(r.Site).some((site) => knownDomains.has(rootDomain(site)))) continue;
@@ -352,32 +448,68 @@ async function main() {
         cbrId: r.Id,
         sources: { cbr: `https://www.cbr.ru/inside/warning-list/detail/?id=${r.Id}` },
       });
-      const ask = async (prevOut, probs) => {
+      const ask = async (fn) => {
         try {
-          const o = await generate(f.raw, r.baseCategory, prevOut, probs);
+          const o = await fn();
           apiErrorsInRow = 0;
           return o;
         } catch (e) {
-          apiErrorsInRow++;
+          if (e.api) apiErrorsInRow++;
           throw e;
         }
       };
 
-      // Первая попытка, и если проверки не прошли — одна попытка исправить с подсказкой.
-      let out = await ask();
+      // Генерация и починка вместо отклонения.
+      let out = await ask(() => generate(f.raw, r.baseCategory));
       let company = build(out);
       let problems = runChecks(company, f, existing);
-      if (problems.length) {
-        log(`  ↻ ${r.Name}: исправляю (${problems.join('; ')})`);
-        out = await ask(out, problems);
+      let repaired = false;
+      for (let round = 0; problems.length && round < REPAIR_ROUNDS; round++) {
+        repaired = true;
+        log(`  ↻ ${r.Name}: чиню (${problems.join('; ')})`);
+        // 1) Чужие сайты просто вырезаем, без ИИ.
+        if (problems.some((p) => p.startsWith('сайт не из фактов'))) {
+          out = { ...out, summary: stripForeignDomains(String(out.summary || ''), f), sections: (out.sections || []).map((s) => ({ ...s, body: stripForeignDomains(String(s.body || ''), f) })) };
+        }
+        // 2) Дубль — пишем заново с другой структурой и подачей.
+        else if (problems.some((p) => p.startsWith('текст слишком похож'))) {
+          out = await ask(() => generate(f.raw, r.baseCategory, 'текст другой страницы получился слишком похожим. Выбери другую структуру и подачу: другие заголовки, другой порядок мыслей, начни с другого факта, не используй типовые фразы.'));
+        }
+        // 3) Факты (даты, годы, суммы, запрещённые фразы) — переписываем только проблемные разделы.
+        else if (contentProblems(company.summary + '\n' + company.sections.map((s) => s.body).join('\n'), f).length) {
+          const items = [];
+          const sp = contentProblems(company.summary, f);
+          if (sp.length) items.push({ key: 'summary', problems: sp });
+          company.sections.forEach((s, i) => {
+            const pr = contentProblems(`${s.heading}\n${s.body}`, f);
+            if (pr.length) items.push({ key: `section_${i}`, problems: pr });
+          });
+          const parts = await ask(() => rewriteSections(f.raw, r.baseCategory, out, items));
+          out = { ...out, sections: [...(out.sections || [])] };
+          if (typeof parts.summary === 'string') out.summary = parts.summary;
+          for (const [k, v] of Object.entries(parts)) {
+            const i = Number(k.replace('section_', ''));
+            if (k.startsWith('section_') && out.sections[i] && typeof v === 'string') out.sections[i] = { ...out.sections[i], body: v };
+          }
+        }
+        // 4) Объём или структура — дописать/сократить; если совсем пусто — написать заново.
+        else if (problems.some((p) => p.startsWith('слишком много текста'))) {
+          out = await ask(() => resize(f.raw, r.baseCategory, out, false));
+        } else if (company.sections.length < 3 || !company.summary) {
+          out = await ask(() => generate(f.raw, r.baseCategory));
+        } else {
+          out = await ask(() => resize(f.raw, r.baseCategory, out, true));
+        }
         company = build(out);
         problems = runChecks(company, f, existing);
       }
       if (problems.length) {
         rejected++;
-        state.records[r.Id] = { status: 'rejected', attempts: prev.attempts + 1, problems, at: today };
-        log(`✗ ${r.Name}: ${problems.join('; ')}`);
-        if (!DRY) await fs.appendFile(REJECT_LOG, JSON.stringify({ id: r.Id, name: r.Name, at: today, problems }) + '\n');
+        const attempt = prev.attempts + 1;
+        state.records[r.Id] = { status: 'rejected', attempts: attempt, problems, at: today };
+        log(`✗ ${r.Name} (попытка ${attempt}, повтор в следующем запуске): ${problems.join('; ')}`);
+        report.rejected.push({ name: r.Name, attempt, why: problems.join('; '), cbr: `https://www.cbr.ru/inside/warning-list/detail/?id=${r.Id}` });
+        if (!DRY) await fs.appendFile(REJECT_LOG, JSON.stringify({ id: r.Id, name: r.Name, at: today, attempt, problems }) + '\n');
         continue;
       }
 
@@ -387,11 +519,19 @@ async function main() {
       usedSlugs.add(slug);
       state.records[r.Id] = { status: 'published', slug, at: today };
       published++;
+      report.published.push({ name: r.Name, url: `${SITE_URL}/${company.category}/${slug}/`, hot: !!r.hot, repaired });
       log(`✓ ${r.Name}${r.hot ? ' [есть у конкурентов]' : ''} → /${company.category}/${slug}/`);
     } catch (e) {
+      if (e.api) {
+        // Сбой OpenAI — не вина компании: попытку не засчитываем, компания остаётся в очереди.
+        log(`… ${r.Name}: ошибка OpenAI, останется в очереди (${e.message})`);
+        continue;
+      }
       rejected++;
-      state.records[r.Id] = { status: 'rejected', attempts: prev.attempts + 1, problems: [String(e.message)], at: today };
+      const attempt = prev.attempts + 1;
+      state.records[r.Id] = { status: 'rejected', attempts: attempt, problems: [String(e.message)], at: today };
       log(`✗ ${r.Name}: ошибка ${e.message}`);
+      report.rejected.push({ name: r.Name, attempt, why: `ошибка: ${e.message}`.slice(0, 200), cbr: `https://www.cbr.ru/inside/warning-list/detail/?id=${r.Id}` });
     }
   }
 
@@ -399,7 +539,8 @@ async function main() {
     await fs.mkdir(path.dirname(STATE_FILE), { recursive: true });
     await fs.writeFile(STATE_FILE, JSON.stringify(state, null, 1) + '\n');
   }
-  log(`Итог: опубликовано ${published}, отклонено ${rejected}`);
+  log(`Итог: опубликовано ${published}, перенесено на следующий запуск ${rejected}`);
+  await sendReport(report, candidates.length);
 }
 
 main().catch((e) => {

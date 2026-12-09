@@ -13,11 +13,12 @@ interface Props {
   jsonLd?: object[];
   company?: string;
   bare?: boolean; // без внутреннего контейнера: страница сама задаёт ширину секций
+  exactTitle?: boolean; // title уже готов (шаблон страницы компании), без «— RU Брокер»
 }
-const { title, description, noindex = false, crumbs = [], jsonLd = [], company, bare = false } = Astro.props;
+const { title, description, noindex = false, crumbs = [], jsonLd = [], company, bare = false, exactTitle = false } = Astro.props;
 const path = Astro.url.pathname;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const fullTitle = title === SITE.name ? title : `${title} — ${SITE.name}`;
+const fullTitle = exactTitle || title === SITE.name ? title : `${title} — ${SITE.name}`;
 
 const ld: object[] = [
   {
@@ -47,13 +48,16 @@ const ld: object[] = [
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
+    <meta name="author" content={SITE.name} />
+    <meta name="publisher" content={SITE.name} />
     {YANDEX.webmasterVerification && <meta name="yandex-verification" content={YANDEX.webmasterVerification} />}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content="ru_RU" />
+    <meta property="og:site_name" content={SITE.name} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {ld.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
     {YANDEX.metrikaId && (

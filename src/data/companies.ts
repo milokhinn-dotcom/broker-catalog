@@ -32,6 +32,8 @@ export interface Company {
   facts: Fact[];
   sections: Section[];
   demo?: boolean;
+  manual?: boolean; // добавлена вручную
+  hasReports?: boolean; // есть обращения пострадавших
   logo?: string; // необязательный путь к файлу логотипа в /public, иначе значок генерируется
 }
 

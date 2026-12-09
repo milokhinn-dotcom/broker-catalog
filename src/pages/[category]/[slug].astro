@@ -5,6 +5,7 @@ import CompanyCard from '../../components/CompanyCard.astro';
 import Icon from '../../components/Icon.astro';
 import CompanyLogo from '../../components/CompanyLogo.astro';
 import LeadCta from '../../components/LeadCta.astro';
+import { companyMeta } from '../../lib/meta';
 import { CATEGORIES } from '../../config';
 import { companies, STATUS_LABEL } from '../../data/companies';
 
@@ -16,6 +17,7 @@ const cat = CATEGORIES.find((x) => x.slug === c.category)!;
 const similar = companies.filter((x) => x.category === c.category && x.slug !== c.slug).slice(0, 6);
 const checked = new Date(c.checkedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
 const url = `/${c.category}/${c.slug}/`;
+const meta = companyMeta(c);
 // Раздел «Если вы уже перевели деньги» — после него ставим главный призыв; если не нашли, то после последнего.
 let helpIdx = c.sections.findIndex((s) => /перевел|перевёл|перевели|вложил/i.test(s.heading));
 if (helpIdx < 0) helpIdx = c.sections.length - 1;
@@ -64,8 +66,9 @@ const tone = c.status === 'licensed' ? 'ok' : c.status === 'checking' ? 'info' :
 const verdictIcon = c.status === 'licensed' ? 'shield' : c.status === 'checking' ? 'clock' : 'alert';
 ---
 <Base
-  title={`${c.name}: отзывы, лицензия и проверка`}
-  description={`${c.name} (${c.domains[0]}): ${c.summary}`.slice(0, 160)}
+  title={meta.title}
+  exactTitle
+  description={meta.description}
   crumbs={[{ name: 'Главная', url: '/' }, { name: cat.title, url: `/${cat.slug}/` }, { name: c.name, url }]}
   noindex={c.demo}
   company={c.name}

@@ -110,9 +110,9 @@ async function rdap(domain) {
 async function siteStatus(domain) {
   try {
     const res = await fetch(`https://${domain}/`, { redirect: 'manual', signal: AbortSignal.timeout(15_000) });
-    return res.status < 500 ? 'открывается' : 'не открывается';
+    return res.status < 500 ? 'сайт доступен' : 'сайт недоступен';
   } catch {
-    return 'не открывается';
+    return 'сайт недоступен';
   }
 }
 

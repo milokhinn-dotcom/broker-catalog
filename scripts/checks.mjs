@@ -104,6 +104,14 @@ export function runChecks(company, f, existing) {
 
   problems.push(...contentProblems(text, f));
 
+  // Разделы не должны повторять друг друга
+  const secSh = company.sections.map((s) => shingles(s.body, 3));
+  for (let i = 0; i < secSh.length; i++) {
+    for (let j = 0; j < i; j++) {
+      if (jaccard(secSh[i], secSh[j]) > 0.2) problems.push(`раздел ${i + 1} повторяет раздел ${j + 1}`);
+    }
+  }
+
   // Похожесть на уже опубликованные страницы
   const mine = shingles(text);
   for (const other of existing) {

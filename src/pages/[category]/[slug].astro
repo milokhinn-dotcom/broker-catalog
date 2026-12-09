@@ -49,7 +49,7 @@ if (helpIdx < 0) helpIdx = c.sections.length - 1;
     <table class="facts">
       <caption>Факты о компании</caption>
       <tbody>
-        <tr><th>Сайт</th><td>{c.domains.join(', ')}</td></tr>
+        <tr><th>Сайт</th><td>{c.domains.slice(0, 10).join(', ')}{c.domains.length > 10 && ` и ещё ${c.domains.length - 10}`}</td></tr>
         {c.facts.map((f) => (
           <tr>
             <th>{f.label}</th>

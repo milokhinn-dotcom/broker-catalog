@@ -14,9 +14,10 @@ on:
         type: choice
         options: [auto, brokers, investments, exchanges, wallets]
         default: auto
-      note:
-        description: 'На чём сделать акцент в тексте (необязательно)'
-        required: false
+      replace:
+        description: 'Перезаписать, если страница уже есть'
+        type: boolean
+        default: false
 
 # Та же очередь, что у ежедневной генерации, чтобы запуски не мешали друг другу.
 concurrency:
@@ -47,7 +48,7 @@ jobs:
           ADD_SITE: ${{ inputs.site }}
           ADD_NAME: ${{ inputs.name }}
           ADD_CATEGORY: ${{ inputs.category }}
-          ADD_NOTE: ${{ inputs.note }}
+          ADD_REPLACE: ${{ inputs.replace }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
           SITE_URL: ${{ vars.SITE_URL || 'https://rubroker.info' }}

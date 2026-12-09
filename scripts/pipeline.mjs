@@ -204,11 +204,31 @@ function monthsBetween(a, b) {
   return (d2.getFullYear() - d1.getFullYear()) * 12 + (d2.getMonth() - d1.getMonth());
 }
 
-async function collectFacts(r) {
-  const sites = splitSites(r.Site);
+// Красивое имя из домена: aequitaxes.com → Aequitaxes.
+const nameFromDomain = (d) => {
+  const label = rootDomain(d).replace(/^t\.me\//, '').split('.')[0];
+  return label.charAt(0).toUpperCase() + label.slice(1);
+};
+
+// В некоторых записях ЦБ десятки названий и сотни сайтов одной сети.
+// Страницу делаем про один сайт: берём название, которое совпадает с ним, иначе первое.
+function pickName(fullName, domain) {
+  const names = String(fullName || '').split(/,\s*/).map((x) => x.trim()).filter(Boolean);
+  if (names.length <= 3) return fullName;
+  const key = normKey(rootDomain(domain).split('.')[0]);
+  return names.find((n) => normKey(n) && (key.includes(normKey(n)) || normKey(n).includes(key))) || names[0];
+}
+
+const MAX_LISTED_SITES = 15;
+
+async function collectFacts(r, focus = null) {
+  let sites = splitSites(r.Site);
+  if (focus) sites = [focus, ...sites.filter((s) => rootDomain(s) !== rootDomain(focus))];
   const webSites = sites.filter((s) => !isTelegram(s));
-  const main = webSites[0] || sites[0];
+  const main = focus || webSites[0] || sites[0];
   const domain = rootDomain(main);
+  const allNames = String(r.Name || '').split(/,\s*/).filter(Boolean);
+  const name = pickName(r.Name, main);
   const [whois, status] = isTelegram(main) ? [null, null] : await Promise.all([rdap(domain), siteStatus(domain)]);
   const signs = (r.Sign || '').split(/,\s*(?=Признаки)/).map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
   const cbrUrl = `https://www.cbr.ru/inside/warning-list/detail/?id=${r.Id}`;
@@ -218,7 +238,11 @@ async function collectFacts(r) {
     { label: 'Признаки по данным Банка России', value: signs.join('; '), source: { title: 'cbr.ru', url: cbrUrl } },
     { label: 'Тип записи', value: r.OrgType },
   ];
-  if (sites.length > 1) facts.push({ label: 'Сайты и каналы из записи ЦБ', value: sites.join(', '), source: { title: 'cbr.ru', url: cbrUrl } });
+  if (sites.length > 1) {
+    const listed = sites.slice(0, MAX_LISTED_SITES).join(', ') + (sites.length > MAX_LISTED_SITES ? ` и ещё ${sites.length - MAX_LISTED_SITES}` : '');
+    facts.push({ label: 'Сайты и каналы из записи ЦБ', value: listed, source: { title: 'cbr.ru', url: cbrUrl } });
+  }
+  if (allNames.length > 3) facts.push({ label: 'Других названий в той же записи ЦБ', value: String(allNames.length - 1), source: { title: 'cbr.ru', url: cbrUrl } });
   if (whois?.created) {
     const age = monthsBetween(whois.created, today);
     facts.push({
@@ -232,8 +256,10 @@ async function collectFacts(r) {
 
   return {
     raw: {
-      name: r.Name,
-      sites,
+      name,
+      sites: sites.slice(0, 10),
+      totalSitesInCbrRecord: sites.length,
+      otherNamesInCbrRecord: allNames.length > 3 ? allNames.length - 1 : 0,
       cbrDate: r.DT,
       cbrSigns: signs,
       orgType: r.OrgType,
@@ -245,6 +271,7 @@ async function collectFacts(r) {
     facts,
     domain,
     sites,
+    name,
   };
 }
 
@@ -266,7 +293,7 @@ function userPrompt(raw, baseCategory) {
   return `Факты о проекте:
 ${JSON.stringify(raw, null, 2)}
 
-Раздел сайта по умолчанию: "${baseCategory}". Если из названия и сайтов явно следует криптобиржа (обмен, торговля криптовалютой) — "exchanges", криптокошелёк — "wallets". Иначе оставь раздел по умолчанию.
+${raw.otherNamesInCbrRecord ? `Страница про проект ${raw.name} (сайт ${raw.sites[0]}). В той же записи ЦБ ещё ${raw.otherNamesInCbrRecord} названий и ${raw.totalSitesInCbrRecord} сайтов одной сети: упомяни это одной-двумя фразами, не перечисляй их.\n` : ''}Раздел сайта по умолчанию: "${baseCategory}". Если из названия и сайтов явно следует криптобиржа (обмен, торговля криптовалютой) — "exchanges", криптокошелёк — "wallets". Иначе оставь раздел по умолчанию.
 
 Верни JSON:
 {
@@ -279,7 +306,7 @@ ${JSON.stringify(raw, null, 2)}
     {"heading": "Если вы уже перевели деньги", "body": "чарджбэк через банк, заявление в полицию, обращение в Банк России, не платить «возвратчикам» за предоплату"}
   ]
 }
-Заголовки можно перефразировать. В каждом разделе 2–3 абзаца, абзацы разделяй пустой строкой. Общий объём ОБЯЗАТЕЛЬНО не меньше 3000 символов (лучше 3500–4500).`;
+Заголовки можно перефразировать. Каждый раздел о своём, не повторяй мысли и фразы из других разделов. В каждом разделе 2–3 абзаца, абзацы разделяй пустой строкой. Общий объём ОБЯЗАТЕЛЬНО не меньше 3000 символов (лучше 3500–4500).`;
 }
 
 // Компания, добавленная вручную и не найденная в списке Банка России: нейтральный тон.
@@ -292,7 +319,7 @@ ${JSON.stringify(raw, null, 2)}
 - пиши нейтрально: что известно из открытых данных, как проверить компанию самостоятельно, на какие общие признаки риска смотреть;
 - отсутствие в списке ЦБ не означает, что у компании есть лицензия; так и объясни;
 - общие признаки мошенничества можно описывать как общие советы читателю, не про этот проект.
-${raw.editorNote ? `Тема, на которой редакция просит сделать акцент (это не факт, утверждений из неё не делай): ${raw.editorNote}\n` : ''}
+
 Раздел сайта по умолчанию: "${baseCategory}". Если из названия и сайтов явно следует криптобиржа — "exchanges", криптокошелёк — "wallets". Иначе оставь раздел по умолчанию.
 
 Верни JSON:
@@ -306,7 +333,7 @@ ${raw.editorNote ? `Тема, на которой редакция просит 
     {"heading": "Если вы уже перевели деньги и не можете их вернуть", "body": "чарджбэк через банк, заявление в полицию, обращение в Банк России, не платить «возвратчикам» за предоплату"}
   ]
 }
-Заголовки можно перефразировать. В каждом разделе 2–3 абзаца, абзацы разделяй пустой строкой. Общий объём ОБЯЗАТЕЛЬНО не меньше 3000 символов (лучше 3500–4500).`;
+Заголовки можно перефразировать. Каждый раздел о своём, не повторяй мысли и фразы из других разделов. В каждом разделе 2–3 абзаца, абзацы разделяй пустой строкой. Общий объём ОБЯЗАТЕЛЬНО не меньше 3000 символов (лучше 3500–4500).`;
 }
 
 async function chat(messages) {
@@ -469,6 +496,19 @@ async function writePage(name, baseCategory, f, build, existing) {
         if (k.startsWith('section_') && out.sections[i] && typeof v === 'string') out.sections[i] = { ...out.sections[i], body: v };
       }
     }
+    // 3б) Раздел повторяет другой раздел — переписываем только повторяющийся.
+    else if (problems.some((p) => p.startsWith('раздел '))) {
+      const items = problems
+        .map((p) => p.match(/^раздел (\d+) повторяет раздел (\d+)/))
+        .filter(Boolean)
+        .map((m) => ({ key: `section_${Number(m[1]) - 1}`, problems: [`почти дословно повторяет раздел «${company.sections[Number(m[2]) - 1]?.heading}». Напиши этот раздел о своей теме («${company.sections[Number(m[1]) - 1]?.heading}»), другими словами и с другими мыслями`] }));
+      const parts = await ask(() => rewriteSections(f.raw, baseCategory, out, items));
+      out = { ...out, sections: [...(out.sections || [])] };
+      for (const [k, v] of Object.entries(parts)) {
+        const i = Number(k.replace('section_', ''));
+        if (k.startsWith('section_') && out.sections[i] && typeof v === 'string') out.sections[i] = { ...out.sections[i], body: v };
+      }
+    }
     // 4) Объём или структура — дописать/сократить; если совсем пусто — написать заново.
     else if (problems.some((p) => p.startsWith('слишком много текста'))) {
       out = await ask(() => resize(f.raw, baseCategory, out, false));
@@ -530,7 +570,7 @@ async function main() {
       const build = (out) => ({
         slug,
         category: out.category,
-        name: r.Name,
+        name: f.name,
         domains: f.sites,
         status: 'cbr_warning',
         checkedAt: today,
@@ -540,7 +580,7 @@ async function main() {
         cbrId: r.Id,
         sources: { cbr: `https://www.cbr.ru/inside/warning-list/detail/?id=${r.Id}` },
       });
-      const { company, problems, repaired } = await writePage(r.Name, r.baseCategory, f, build, existing);
+      const { company, problems, repaired } = await writePage(f.name, r.baseCategory, f, build, existing);
 
       if (problems.length) {
         rejected++;
@@ -558,8 +598,8 @@ async function main() {
       usedSlugs.add(slug);
       state.records[r.Id] = { status: 'published', slug, at: today };
       published++;
-      report.published.push({ name: r.Name, url: `${SITE_URL}/${company.category}/${slug}/`, hot: !!r.hot, repaired });
-      log(`✓ ${r.Name}${r.hot ? ' [есть у конкурентов]' : ''} → /${company.category}/${slug}/`);
+      report.published.push({ name: company.name, url: `${SITE_URL}/${company.category}/${slug}/`, hot: !!r.hot, repaired });
+      log(`✓ ${company.name}${r.hot ? ' [есть у конкурентов]' : ''} → /${company.category}/${slug}/`);
     } catch (e) {
       if (e.api) {
         // Сбой OpenAI — не вина компании: попытку не засчитываем, компания остаётся в очереди.
@@ -597,10 +637,11 @@ async function addManual() {
   await fs.mkdir(OUT_DIR, { recursive: true });
   const state = await readJson(STATE_FILE, { records: {} });
   const existing = await loadExisting();
+  const replace = process.env.ADD_REPLACE === 'true' || process.env.ADD_REPLACE === '1';
   const dup = existing.find((c) => c.domains.some((d) => rootDomain(d) === domain));
-  if (dup) {
+  if (dup && !replace) {
     log(`Страница уже есть: ${SITE_URL}/${dup.category}/${dup.slug}/`);
-    await summary(`Компания **${domain}** уже есть на сайте: ${SITE_URL}/${dup.category}/${dup.slug}/`);
+    await summary(`Компания **${domain}** уже есть на сайте: ${SITE_URL}/${dup.category}/${dup.slug}/. Чтобы переписать страницу, запустите ещё раз с галочкой «Перезаписать».`);
     return;
   }
 
@@ -610,25 +651,27 @@ async function addManual() {
 
   let r, f, status;
   if (hit) {
-    r = { ...hit, Name: process.env.ADD_NAME || hit.Name, baseCategory: category || SIGN_TO_CATEGORY.find(([re]) => re.test(hit.Sign || ''))?.[1] || 'investments' };
-    f = await collectFacts(r);
+    r = { ...hit, baseCategory: category || SIGN_TO_CATEGORY.find(([re]) => re.test(hit.Sign || ''))?.[1] || 'investments' };
+    f = await collectFacts(r, site);
+    if (process.env.ADD_NAME) f.name = f.raw.name = process.env.ADD_NAME;
     status = 'cbr_warning';
     log(`${domain} найден в списке Банка России (запись ${hit.Id})`);
   } else {
-    r = { Id: null, Name: process.env.ADD_NAME || domain, Site: site, baseCategory: category || 'brokers' };
+    r = { Id: null, Name: process.env.ADD_NAME || nameFromDomain(domain), Site: site, baseCategory: category || 'brokers' };
     f = await collectManualFacts(r, site);
+    f.name = r.Name;
     status = 'checking';
     log(`${domain} в списке Банка России не найден, страница по открытым данным`);
   }
-  if (process.env.ADD_NOTE) f.raw.editorNote = String(process.env.ADD_NOTE).slice(0, 300);
 
-  const usedSlugs = new Set(existing.map((c) => c.slug));
-  let slug = slugify(domain);
+  const others = dup ? existing.filter((c) => c !== dup) : existing;
+  const usedSlugs = new Set(others.map((c) => c.slug));
+  let slug = dup ? dup.slug : slugify(domain);
   if (usedSlugs.has(slug)) slug = `${slug}-${Date.now().toString(36)}`;
   const build = (out) => ({
     slug,
-    category: category || out.category,
-    name: r.Name,
+    category: dup ? dup.category : category || out.category,
+    name: f.name,
     domains: f.sites,
     status,
     checkedAt: today,
@@ -638,7 +681,7 @@ async function addManual() {
     ...(hit ? { cbrId: hit.Id, sources: { cbr: `https://www.cbr.ru/inside/warning-list/detail/?id=${hit.Id}` } } : { manual: true }),
   });
 
-  const { company, problems } = await writePage(r.Name, r.baseCategory, f, build, existing);
+  const { company, problems } = await writePage(f.name, r.baseCategory, f, build, others);
   if (problems.length) {
     const msg = `Не удалось добавить ${domain}: текст не прошёл проверки (${problems.join('; ')}). Запустите ещё раз.`;
     await summary(msg);
@@ -650,9 +693,9 @@ async function addManual() {
     await fs.writeFile(STATE_FILE, JSON.stringify(state, null, 1) + '\n');
   }
   const url = `${SITE_URL}/${company.category}/${slug}/`;
-  log(`✓ ${r.Name} → ${url}`);
-  await summary(`## Компания добавлена: [${r.Name}](${url})\n\n${hit ? 'Найдена в списке Банка России.' : 'В списке Банка России не найдена: страница нейтральная, статус «Проверка продолжается».'} Страница появится на сайте после выкладки (пара минут).`);
-  await telegram(`➕ Компания добавлена вручную: ${r.Name} — ${url}`);
+  log(`✓ ${f.name} → ${url}`);
+  await summary(`## Компания ${dup ? 'обновлена' : 'добавлена'}: [${f.name}](${url})\n\n${hit ? 'Найдена в списке Банка России.' : 'В списке Банка России не найдена: страница нейтральная, статус «Проверка продолжается».'} Страница появится на сайте после выкладки (пара минут).`);
+  await telegram(`➕ Компания ${dup ? 'обновлена' : 'добавлена'} вручную: ${f.name} — ${url}`);
 }
 
 async function collectManualFacts(r, site) {

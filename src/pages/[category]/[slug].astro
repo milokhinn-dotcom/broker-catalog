@@ -4,6 +4,7 @@ import LeadForm from '../../components/LeadForm.astro';
 import CompanyCard from '../../components/CompanyCard.astro';
 import Icon from '../../components/Icon.astro';
 import CompanyLogo from '../../components/CompanyLogo.astro';
+import LeadCta from '../../components/LeadCta.astro';
 import { CATEGORIES } from '../../config';
 import { companies, STATUS_LABEL } from '../../data/companies';
 
@@ -15,6 +16,9 @@ const cat = CATEGORIES.find((x) => x.slug === c.category)!;
 const similar = companies.filter((x) => x.category === c.category && x.slug !== c.slug).slice(0, 6);
 const checked = new Date(c.checkedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
 const url = `/${c.category}/${c.slug}/`;
+// Раздел «Если вы уже перевели деньги» — после него ставим главный призыв; если не нашли, то после последнего.
+let helpIdx = c.sections.findIndex((s) => /перевел|перевёл|перевели|вложил/i.test(s.heading));
+if (helpIdx < 0) helpIdx = c.sections.length - 1;
 ---
 <Base
   title={`${c.name}: отзывы, лицензия и проверка`}
@@ -55,6 +59,14 @@ const url = `/${c.category}/${c.slug}/`;
       </tbody>
     </table>
 
+    <LeadCta
+      tone="soft"
+      variant="check"
+      title={`Собираетесь работать с ${c.name}?`}
+      text="Не переводите деньги, пока не разберётесь. Оставьте заявку — бесплатно ответим на вопросы по этой компании."
+      button="Задать вопрос"
+    />
+
     {c.sections.length > 2 && (
       <nav class="toc">
         <b>Содержание</b>
@@ -66,12 +78,19 @@ const url = `/${c.category}/${c.slug}/`;
       <section id={`s${i + 1}`}>
         <h2>{s.heading}</h2>
         {s.body.split('\n\n').map((p) => <p>{p}</p>)}
+        {i === helpIdx && (
+          <LeadCta
+            title={`Уже перевели деньги ${c.name}?`}
+            text="Не отправляйте больше ничего, даже «комиссию за вывод». Опишите ситуацию — бесплатно подскажем, какие шаги возможны именно в вашем случае."
+            button="Оставить заявку"
+          />
+        )}
       </section>
     ))}
 
     <aside class="inline-lead"><LeadForm id="lead-company" company={c.name} variant="help" /></aside>
 
-    <p class="muted small disclaimer">Страница составлена автоматически по открытым источникам и не является утверждением о противоправности деятельности компании. Нашли ошибку или вы представитель компании? Напишите на почту из подвала — проверим и исправим.</p>
+    <p class="muted small disclaimer">Информация собрана из открытых источников: список Банка России, RDAP. Она не является утверждением о противоправности деятельности компании. Нашли ошибку или вы представитель компании? Напишите на почту из подвала — проверим и исправим.</p>
   </article>
 
   <aside class="company-aside">

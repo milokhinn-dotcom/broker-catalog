@@ -1,0 +1,13 @@
+---
+// Блок-призыв оставить заявку. Кнопка открывает всплывающую форму (LeadPopup).
+import Icon from './Icon.astro';
+interface Props { title: string; text: string; button: string; variant?: 'help' | 'check'; tone?: 'warn' | 'soft' }
+const { title, text, button, variant = 'help', tone = 'warn' } = Astro.props;
+---
+<div class={`lead-cta lead-cta-${tone}`}>
+  <div class="lead-cta-text">
+    <b>{title}</b>
+    <p>{text}</p>
+  </div>
+  <button class="btn" type="button" data-open-lead={variant}>{button} <Icon name="arrow" size={16} /></button>
+</div>

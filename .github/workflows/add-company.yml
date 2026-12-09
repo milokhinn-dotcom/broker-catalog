@@ -14,6 +14,9 @@ on:
         type: choice
         options: [auto, brokers, investments, exchanges, wallets]
         default: auto
+      reports:
+        description: 'Что сообщают пострадавшие (проверенные обращения, необязательно)'
+        required: false
       replace:
         description: 'Перезаписать, если страница уже есть'
         type: boolean
@@ -48,6 +51,7 @@ jobs:
           ADD_SITE: ${{ inputs.site }}
           ADD_NAME: ${{ inputs.name }}
           ADD_CATEGORY: ${{ inputs.category }}
+          ADD_REPORTS: ${{ inputs.reports }}
           ADD_REPLACE: ${{ inputs.replace }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}

@@ -30,18 +30,6 @@ import LeadForm from './LeadForm.astro';
   dlg?.querySelector('[data-close-lead]')?.addEventListener('click', () => dlg.close());
   dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 
-  // Плавающую кнопку прячем, пока на экране видна форма заявки.
-  const floatBtn = document.querySelector<HTMLElement>('.float-btn');
-  const inlineForms = [...document.querySelectorAll<HTMLElement>('[data-lead-form]')].filter((f) => !dlg?.contains(f));
-  if (floatBtn && inlineForms.length && 'IntersectionObserver' in window) {
-    const visible = new Set<Element>();
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
-      floatBtn.classList.toggle('is-hidden', visible.size > 0);
-    });
-    inlineForms.forEach((f) => io.observe(f));
-  }
-
   // Попап на уходе: не чаще раза в 3 дня.
   function autoOpen() {
     const last = Number(localStorage.getItem(KEY) || 0);

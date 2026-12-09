@@ -34,9 +34,9 @@ export interface Company {
   demo?: boolean;
 }
 
-// Демо-записи: вымышленные компании на example-доменах, чтобы проверить шаблон.
-// Настоящие страницы будет создавать ИИ-конвейер (неделя 3). Демо не индексируются.
-export const companies: Company[] = [
+// Демо-записи: вымышленные компании на example-доменах. Показываются, только пока
+// конвейер не опубликовал ни одной настоящей страницы. Демо не индексируются.
+const demoCompanies: Company[] = [
   {
     slug: 'primer-trade',
     category: 'brokers',
@@ -87,3 +87,10 @@ export const companies: Company[] = [
     demo: true,
   },
 ];
+
+// Настоящие страницы: JSON-файлы, которые создаёт конвейер (scripts/pipeline.mjs).
+const generated = Object.values(
+  import.meta.glob<Company>('./companies/*.json', { eager: true, import: 'default' }),
+);
+
+export const companies: Company[] = generated.length ? generated : demoCompanies;

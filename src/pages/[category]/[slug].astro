@@ -19,6 +19,49 @@ const url = `/${c.category}/${c.slug}/`;
 // Раздел «Если вы уже перевели деньги» — после него ставим главный призыв; если не нашли, то после последнего.
 let helpIdx = c.sections.findIndex((s) => /перевел|перевёл|перевели|вложил/i.test(s.heading));
 if (helpIdx < 0) helpIdx = c.sections.length - 1;
+
+// --- Данные для визуальных блоков (берём из фактов, без изменений в данных) ---
+const MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+function parseRuDate(v?: string): Date | null {
+  const m = v?.match(/(\d{1,2})\s+([а-яё]+)\s+(\d{4})/i);
+  if (!m) return null;
+  const mi = MONTHS.indexOf(m[2].toLowerCase());
+  return mi < 0 ? null : new Date(Date.UTC(+m[3], mi, +m[1]));
+}
+const fmt = (d: Date) => d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const fact = (re: RegExp) => c.facts.find((f) => re.test(f.label));
+const cbrFact = fact(/^Список Банка России/);
+const signFact = fact(/^Признаки/);
+const domainFact = fact(/^Домен зарегистрирован/);
+const siteFact = fact(/^Сайт .+ на /);
+const cbrDate = parseRuDate(cbrFact?.value);
+const domainDate = parseRuDate(domainFact?.value);
+const checkedDate = new Date(c.checkedAt + 'T00:00:00Z');
+const plural = (n: number, f: [string, string, string]) => f[n % 10 === 1 && n % 100 !== 11 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 1 : 2];
+const domainAge = (() => {
+  if (!domainDate) return domainFact?.value.match(/\(([^)]+)\)/)?.[1];
+  const months = (checkedDate.getUTCFullYear() - domainDate.getUTCFullYear()) * 12 + checkedDate.getUTCMonth() - domainDate.getUTCMonth();
+  if (months < 1) return 'меньше месяца';
+  if (months < 12) return `${months} ${plural(months, ['месяц', 'месяца', 'месяцев'])}`;
+  const y = Math.floor(months / 12);
+  return `${y} ${plural(y, ['год', 'года', 'лет'])}`;
+})();
+const siteUp = siteFact ? !/недоступ/i.test(siteFact.value) : null;
+
+const timeline = [
+  domainDate && { date: domainDate, title: 'Зарегистрирован домен', text: c.domains[0], icon: 'globe', tone: 'neutral' },
+  cbrDate && { date: cbrDate, title: 'Внесена в список Банка России', text: signFact?.value || '', icon: 'bank', tone: 'warn' },
+  { date: checkedDate, title: 'Последняя проверка', text: siteFact ? `Сайт: ${siteFact.value}` : 'Данные обновлены', icon: 'clock', tone: 'accent' },
+].filter(Boolean).sort((a: any, b: any) => a.date - b.date) as { date: Date; title: string; text: string; icon: string; tone: string }[];
+const daysBetween = domainDate && cbrDate ? Math.round((+cbrDate - +domainDate) / 86400000) : null;
+
+const factIcon = (label: string) =>
+  /Банка России/.test(label) ? 'bank' : /Признаки/.test(label) ? 'alert' : /Домен|Сайт|Зеркал/.test(label) ? 'globe'
+  : /Регистратор/.test(label) ? 'doc' : /Лиценз|регулятор/i.test(label) ? 'shield' : /Тип/.test(label) ? 'briefcase' : 'check';
+const sectionKind = (h: string, i: number) =>
+  i === helpIdx ? 'help' : /обратить внимание|важн|риск|осторож/i.test(h) ? 'attention' : /Банка России|ЦБ|Центробанк/i.test(h) ? 'cbr' : 'plain';
+const tone = c.status === 'licensed' ? 'ok' : c.status === 'checking' ? 'info' : 'warn';
+const verdictIcon = c.status === 'licensed' ? 'shield' : c.status === 'checking' ? 'clock' : 'alert';
 ---
 <Base
   title={`${c.name}: отзывы, лицензия и проверка`}
@@ -26,41 +69,100 @@ if (helpIdx < 0) helpIdx = c.sections.length - 1;
   crumbs={[{ name: 'Главная', url: '/' }, { name: cat.title, url: `/${cat.slug}/` }, { name: c.name, url }]}
   noindex={c.demo}
   company={c.name}
+  bare
 >
-  <div class="company-layout">
-  <article class="company">
-    <header class="company-head">
-      <div class="company-title">
-        <CompanyLogo name={c.name} slug={c.slug} logo={c.logo} size={60} />
-        <div>
-          <span class="kicker">{cat.single}</span>
-          <h1>{c.name}</h1>
+  <section class={`co-hero co-hero-${tone}`}>
+    <div class="wrap co-hero-grid">
+      <div class="co-hero-main">
+        <div class="company-title">
+          <CompanyLogo name={c.name} slug={c.slug} logo={c.logo} size={64} />
+          <div>
+            <span class="kicker">{cat.single}</span>
+            <h1>{c.name}</h1>
+          </div>
+        </div>
+        <div class="co-domains">
+          {c.domains.slice(0, 4).map((d) => <span class="co-chip"><Icon name="globe" size={14} /> {d}</span>)}
+          {c.domains.length > 4 && <span class="co-chip co-chip-more">+{c.domains.length - 4}</span>}
+        </div>
+        <p class="lead">{c.summary}</p>
+        <div class="row">
+          <button class="btn" type="button" data-open-lead="help">Я уже перевёл деньги</button>
+          <button class="btn btn-ghost" type="button" data-open-lead="check">Задать вопрос</button>
         </div>
       </div>
-      <span class={`badge badge-${c.status}`}>{STATUS_LABEL[c.status]}</span>
-      <span class="company-checked"><Icon name="clock" size={15} /> Данные проверены {checked}</span>
-      <p class="lead">{c.summary}</p>
-      <div class="row">
-        <button class="btn" type="button" data-open-lead="help">Я уже перевёл деньги</button>
-        <button class="btn btn-ghost" type="button" data-open-lead="check">Задать вопрос</button>
+      <div class={`verdict verdict-${tone}`}>
+        <span class="verdict-icon"><Icon name={verdictIcon} size={26} /></span>
+        <span class="verdict-label">Статус проверки</span>
+        <b class="verdict-title">{STATUS_LABEL[c.status]}</b>
+        {cbrDate && <span class="verdict-date">с {fmt(cbrDate)}</span>}
+        {cbrFact?.source && <a class="verdict-link" href={cbrFact.source.url} rel="nofollow noopener" target="_blank">Запись на cbr.ru <Icon name="arrow" size={14} /></a>}
+        <span class="verdict-checked"><Icon name="clock" size={14} /> Проверено {checked}</span>
       </div>
-    </header>
+    </div>
+  </section>
 
-    <table class="facts">
-      <caption>Факты о компании</caption>
-      <tbody>
-        <tr><th>Сайт</th><td>{c.domains.slice(0, 10).join(', ')}{c.domains.length > 10 && ` и ещё ${c.domains.length - 10}`}</td></tr>
+  <div class="wrap">
+  <div class="company-layout">
+  <article class="company">
+    <div class="stat-row">
+      <div class={`stat stat-${cbrDate ? 'warn' : 'neutral'}`}>
+        <span class="stat-icon"><Icon name="bank" size={20} /></span>
+        <span class="stat-label">Список Банка России</span>
+        <b>{cbrDate ? 'Внесена' : (cbrFact?.value || 'Нет данных')}</b>
+        {cbrDate && <span class="stat-sub">{fmt(cbrDate)}</span>}
+      </div>
+      <div class="stat stat-neutral">
+        <span class="stat-icon"><Icon name="globe" size={20} /></span>
+        <span class="stat-label">Возраст домена</span>
+        <b>{domainAge || 'Нет данных'}</b>
+        {domainDate && <span class="stat-sub">с {fmt(domainDate)}</span>}
+      </div>
+      <div class={`stat stat-${siteUp === null ? 'neutral' : siteUp ? 'info' : 'muted'}`}>
+        <span class="stat-icon"><Icon name={siteUp === false ? 'ban' : 'check'} size={20} /></span>
+        <span class="stat-label">Сайт</span>
+        <b>{siteUp === null ? 'Нет данных' : siteUp ? 'Открывается' : 'Недоступен'}</b>
+        <span class="stat-sub">на {checked}</span>
+      </div>
+    </div>
+
+    <div class="facts-card">
+      <div class="facts-card-head"><Icon name="doc" size={20} /> Факты о компании</div>
+      <dl class="facts-list">
+        <div class="fact-row">
+          <dt><span class="fact-icon"><Icon name="globe" size={16} /></span>Сайт</dt>
+          <dd>{c.domains.slice(0, 10).join(', ')}{c.domains.length > 10 && ` и ещё ${c.domains.length - 10}`}</dd>
+        </div>
         {c.facts.map((f) => (
-          <tr>
-            <th>{f.label}</th>
-            <td>{f.value}{f.source && <> · <a href={f.source.url} rel="nofollow noopener" target="_blank">источник: {f.source.title}</a></>}</td>
-          </tr>
+          <div class="fact-row">
+            <dt><span class="fact-icon"><Icon name={factIcon(f.label)} size={16} /></span>{f.label}</dt>
+            <dd>{f.value}{f.source && <a class="src-pill" href={f.source.url} rel="nofollow noopener" target="_blank">{f.source.title}</a>}</dd>
+          </div>
         ))}
-      </tbody>
-    </table>
+      </dl>
+    </div>
+
+    {timeline.length > 1 && (
+      <div class="timeline-card">
+        <div class="facts-card-head"><Icon name="clock" size={20} /> Хронология</div>
+        <ol class="timeline" style={`--n:${timeline.length}`}>
+          {timeline.map((t) => (
+            <li class={`tl-item tl-${t.tone}`}>
+              <span class="tl-dot"><Icon name={t.icon} size={15} /></span>
+              <span class="tl-date">{fmt(t.date)}</span>
+              <b>{t.title}</b>
+              {t.text && <span class="tl-text">{t.text}</span>}
+            </li>
+          ))}
+        </ol>
+        {daysBetween !== null && daysBetween >= 0 && daysBetween < 730 && (
+          <p class="tl-note">От регистрации домена до записи в списке Банка России прошло {daysBetween} дн.</p>
+        )}
+      </div>
+    )}
 
     <LeadCta
-      tone="soft"
+      tone="dark"
       variant="check"
       title={`Собираетесь работать с ${c.name}?`}
       text="Не переводите деньги, пока не разберётесь. Оставьте заявку — бесплатно ответим на вопросы по этой компании."
@@ -70,13 +172,13 @@ if (helpIdx < 0) helpIdx = c.sections.length - 1;
     {c.sections.length > 2 && (
       <nav class="toc">
         <b>Содержание</b>
-        <ol>{c.sections.map((s, i) => <li><a href={`#s${i + 1}`}>{s.heading}</a></li>)}</ol>
+        <ol>{c.sections.map((s, i) => <li><a href={`#s${i + 1}`}><span class="toc-num">{i + 1}</span>{s.heading}</a></li>)}</ol>
       </nav>
     )}
 
     {c.sections.map((s, i) => (
-      <section id={`s${i + 1}`}>
-        <h2>{s.heading}</h2>
+      <section id={`s${i + 1}`} class={`co-sec co-sec-${sectionKind(s.heading, i)}`}>
+        <h2><span class="sec-num">{String(i + 1).padStart(2, '0')}</span>{s.heading}</h2>
         {s.body.split('\n\n').map((p) => <p>{p}</p>)}
         {i === helpIdx && (
           <LeadCta
@@ -98,11 +200,15 @@ if (helpIdx < 0) helpIdx = c.sections.length - 1;
     <div class="aside-note"><Icon name="alert" size={20} /><span>Никому не платите «комиссию» или «налог» за вывод денег: это частая схема повторного обмана.</span></div>
   </aside>
   </div>
+  </div>
 
   {similar.length > 0 && (
-    <section>
-      <h2>Похожие компании</h2>
-      <div class="grid3">{similar.map((x) => <CompanyCard c={x} />)}</div>
+    <section class="co-similar">
+      <div class="wrap">
+        <span class="kicker">{cat.title}</span>
+        <h2>Похожие компании</h2>
+        <div class="grid3">{similar.map((x) => <CompanyCard c={x} />)}</div>
+      </div>
     </section>
   )}
 </Base>

@@ -233,7 +233,6 @@ section { margin: 40px 0; }
 .popup-close { position: absolute; right: 14px; top: 14px; z-index: 2; width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--bg-alt); font-size: 1.4rem; line-height: 1; cursor: pointer; color: var(--muted); }
 .popup-close:hover { background: var(--line); color: var(--ink); }
 .float-btn { position: fixed; right: 20px; bottom: 20px; z-index: 20; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 13px 20px; font: inherit; font-weight: 650; background: var(--ink); color: #fff; box-shadow: 0 10px 30px rgba(5, 15, 30, .3); cursor: pointer; transition: background .15s, transform .2s, opacity .2s; }
-.float-btn.is-hidden { opacity: 0; pointer-events: none; transform: translateY(12px); }
 .float-btn:hover { background: var(--accent-2); transform: translateY(-1px); }
 
 /* Подвал */

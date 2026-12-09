@@ -1,0 +1,74 @@
+// Автопроверки сгенерированной страницы. Возвращают список проблем;
+// пустой список = страницу можно публиковать.
+
+const CATEGORIES = ['brokers', 'investments', 'exchanges', 'wallets'];
+const BANNED = /мошенн|аферист|развод(?!ит)|скам|лохотрон|кидал|гарантир(ую|уем|ованн)|100\s*%\s*возврат/i;
+const MONTHS = 'января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря';
+// Сайты, которые можно упоминать всегда (госорганы и справочные ресурсы).
+const SAFE_DOMAINS = /(^|\.)(cbr\.ru|gosuslugi\.ru|mvd\.ru|xn--b1aew\.xn--p1ai|rdap\.org|nalog\.gov\.ru|t\.me)$/i;
+
+const textOf = (c) => [c.summary, ...c.sections.flatMap((s) => [s.heading, s.body])].join('\n');
+const norm = (s) => s.toLowerCase().replace(/ё/g, 'е');
+
+function shingles(text, n = 5) {
+  const w = norm(text).replace(/[^a-zа-я0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+  const set = new Set();
+  for (let i = 0; i + n <= w.length; i++) set.add(w.slice(i, i + n).join(' '));
+  return set;
+}
+
+function jaccard(a, b) {
+  if (!a.size || !b.size) return 0;
+  let inter = 0;
+  for (const x of a) if (b.has(x)) inter++;
+  return inter / (a.size + b.size - inter);
+}
+
+export function runChecks(company, f, existing) {
+  const problems = [];
+  const text = textOf(company);
+  const factsText = norm([JSON.stringify(f.raw), ...f.facts.map((x) => `${x.label} ${x.value}`)].join(' '));
+
+  // Структура и объём
+  if (!CATEGORIES.includes(company.category)) problems.push(`неизвестный раздел «${company.category}»`);
+  if (company.summary.length < 80) problems.push('слишком короткое описание');
+  if (company.sections.length < 3 || company.sections.some((s) => !s.heading || s.body.length < 150)) problems.push('мало разделов или пустые разделы');
+  if (text.length < 2000) problems.push(`мало текста (${text.length} симв.)`);
+  if (text.length > 8000) problems.push(`слишком много текста (${text.length} симв.)`);
+
+  // Запрещённые формулировки
+  const banned = text.match(BANNED);
+  if (banned) problems.push(`запрещённая формулировка «${banned[0]}»`);
+
+  // Даты: каждая дата словами должна быть в фактах
+  for (const m of text.matchAll(new RegExp(`(\\d{1,2})\\s+(${MONTHS})\\s+(\\d{4})`, 'gi'))) {
+    if (!factsText.includes(norm(`${Number(m[1])} ${m[2]} ${m[3]}`))) problems.push(`дата не из фактов: «${m[0]}»`);
+  }
+  // Годы: только встречающиеся в фактах
+  const allowedYears = new Set(factsText.match(/\b(19|20)\d{2}\b/g) || []);
+  for (const y of new Set(text.match(/\b(19|20)\d{2}\b/g) || [])) {
+    if (!allowedYears.has(y)) problems.push(`год не из фактов: ${y}`);
+  }
+  // Суммы и проценты — в фактах их нет, значит в тексте быть не должно
+  const money = text.match(/\d[\d\s]*(?:[.,]\d+)?\s*(%|₽|руб|\$|долл|usd|евро|usdt)/i);
+  if (money) problems.push(`выдуманная сумма или процент: «${money[0].trim()}»`);
+
+  // Сайты: только из записи ЦБ или справочные
+  const allowedSites = new Set(f.sites.map((s) => s.split('/')[0].replace(/^www\./, '')));
+  for (const d of new Set(norm(text).match(/\b[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}\b/g) || [])) {
+    const host = d.replace(/^www\./, '');
+    if (!allowedSites.has(host) && !SAFE_DOMAINS.test(host)) problems.push(`сайт не из фактов: ${host}`);
+  }
+
+  // Похожесть на уже опубликованные страницы
+  const mine = shingles(text);
+  for (const other of existing) {
+    const sim = jaccard(mine, shingles(textOf(other)));
+    if (sim > 0.45) {
+      problems.push(`текст слишком похож на /${other.category}/${other.slug}/ (${Math.round(sim * 100)}%)`);
+      break;
+    }
+  }
+
+  return problems;
+}

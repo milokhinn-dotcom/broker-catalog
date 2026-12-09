@@ -1,0 +1,298 @@
+// Конвейер страниц компаний.
+// 1) берёт свежие записи из списка Банка России;
+// 2) собирает факты без ИИ (RDAP-данные домена, доступность сайта);
+// 3) просит OpenAI написать текст строго по фактам;
+// 4) прогоняет автопроверки и публикует только прошедшие (JSON в src/data/companies).
+//
+// Переменные окружения:
+//   OPENAI_API_KEY  — обязателен для генерации (без него: только импорт и факты, ничего не публикуется)
+//   OPENAI_MODEL    — модель, по умолчанию gpt-4.1-mini
+//   DAILY_LIMIT     — сколько новых страниц за запуск, по умолчанию 15
+//   DRY_RUN=1       — ничего не записывать, только показать, что было бы сделано
+//   CBR_JSON_FILE   — взять выгрузку из файла вместо загрузки с cbr.ru (для отладки)
+
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { runChecks } from './checks.mjs';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const OUT_DIR = path.join(ROOT, 'src/data/companies');
+const STATE_FILE = path.join(ROOT, 'data/pipeline-state.json');
+const REJECT_LOG = path.join(ROOT, 'data/rejected.jsonl');
+
+const CBR_URL = 'https://www.cbr.ru/inside/warning-list/black-list-json';
+const MODEL = process.env.OPENAI_MODEL || 'gpt-4.1-mini';
+const LIMIT = Number(process.env.DAILY_LIMIT || 15);
+const DRY = process.env.DRY_RUN === '1';
+const MAX_ATTEMPTS = 2;
+
+const today = new Date().toISOString().slice(0, 10);
+const log = (...a) => console.log(...a);
+
+// ---------- 1. Список Банка России ----------
+
+async function loadCbr() {
+  if (process.env.CBR_JSON_FILE) return JSON.parse(await fs.readFile(process.env.CBR_JSON_FILE, 'utf8')).RC;
+  const res = await fetch(CBR_URL, {
+    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; catalog-bot/1.0)', Accept: 'application/json' },
+    signal: AbortSignal.timeout(120_000),
+  });
+  if (!res.ok) throw new Error(`cbr.ru ответил ${res.status}`);
+  return (await res.json()).RC;
+}
+
+const SIGN_TO_CATEGORY = [
+  [/профессионального участника рынка ценных бумаг/i, 'brokers'],
+  [/финансовой пирамиды|незаконного привлечения инвестиций|оператора инвестиционной платформы/i, 'investments'],
+];
+
+// Отбираем только интернет-проекты с сайтом. Не берём:
+//  - юрлица и ИП (реальные люди и компании — отдельный риск, решим позже);
+//  - записи «использует данные легального участника» (клоны: страница по имени задела бы настоящую компанию);
+//  - нелегальных кредиторов и страхование (не наша тематика).
+function selectCandidates(rc, state) {
+  return rc
+    .filter((r) => r.OrgType === 'Интернет-проект' && r.Site && !r.Closed)
+    .filter((r) => !/легального участника/i.test(r.Comment || ''))
+    .map((r) => ({ ...r, baseCategory: SIGN_TO_CATEGORY.find(([re]) => re.test(r.Sign || ''))?.[1] }))
+    .filter((r) => r.baseCategory)
+    .filter((r) => {
+      const s = state.records[r.Id];
+      return !s || (s.status === 'rejected' && s.attempts < MAX_ATTEMPTS);
+    })
+    .sort((a, b) => b.DT.localeCompare(a.DT) || b.Id - a.Id);
+}
+
+// ---------- 2. Факты без ИИ ----------
+
+const splitSites = (s) =>
+  [...new Set(s.split(/[,;\s]+/).map((x) => x.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/$/, '')).filter(Boolean))];
+
+const isTelegram = (s) => /^t\.me\//.test(s);
+const rootDomain = (s) => s.split('/')[0].replace(/^www\./, '');
+
+async function rdap(domain) {
+  try {
+    const res = await fetch(`https://rdap.org/domain/${encodeURIComponent(domain)}`, {
+      headers: { Accept: 'application/rdap+json' },
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (!res.ok) return null;
+    const j = await res.json();
+    const ev = (name) => j.events?.find((e) => e.eventAction === name)?.eventDate?.slice(0, 10);
+    const registrar = j.entities
+      ?.find((e) => e.roles?.includes('registrar'))
+      ?.vcardArray?.[1]?.find((v) => v[0] === 'fn')?.[3];
+    return { created: ev('registration'), expires: ev('expiration'), registrar: registrar || null };
+  } catch {
+    return null;
+  }
+}
+
+async function siteStatus(domain) {
+  try {
+    const res = await fetch(`https://${domain}/`, { redirect: 'manual', signal: AbortSignal.timeout(15_000) });
+    return res.status < 500 ? 'открывается' : 'не открывается';
+  } catch {
+    return 'не открывается';
+  }
+}
+
+const RU_MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const ruDate = (iso) => `${Number(iso.slice(8, 10))} ${RU_MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
+
+function monthsBetween(a, b) {
+  const d1 = new Date(a), d2 = new Date(b);
+  return (d2.getFullYear() - d1.getFullYear()) * 12 + (d2.getMonth() - d1.getMonth());
+}
+
+async function collectFacts(r) {
+  const sites = splitSites(r.Site);
+  const webSites = sites.filter((s) => !isTelegram(s));
+  const main = webSites[0] || sites[0];
+  const domain = rootDomain(main);
+  const [whois, status] = isTelegram(main) ? [null, null] : await Promise.all([rdap(domain), siteStatus(domain)]);
+  const signs = (r.Sign || '').split(/,\s*(?=Признаки)/).map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const cbrUrl = `https://www.cbr.ru/inside/warning-list/detail/?id=${r.Id}`;
+
+  const facts = [
+    { label: 'Список Банка России', value: `Внесена ${ruDate(r.DT)}`, source: { title: 'cbr.ru', url: cbrUrl } },
+    { label: 'Признаки по данным Банка России', value: signs.join('; '), source: { title: 'cbr.ru', url: cbrUrl } },
+    { label: 'Тип записи', value: r.OrgType },
+  ];
+  if (sites.length > 1) facts.push({ label: 'Сайты и каналы из записи ЦБ', value: sites.join(', '), source: { title: 'cbr.ru', url: cbrUrl } });
+  if (whois?.created) {
+    const age = monthsBetween(whois.created, today);
+    facts.push({
+      label: 'Домен зарегистрирован',
+      value: `${ruDate(whois.created)} (${age < 1 ? 'меньше месяца' : `${age} мес.`} назад)`,
+      source: { title: 'RDAP', url: `https://rdap.org/domain/${domain}` },
+    });
+  }
+  if (whois?.registrar) facts.push({ label: 'Регистратор домена', value: whois.registrar });
+  if (status) facts.push({ label: `Сайт ${domain} на ${ruDate(today)}`, value: status });
+
+  return {
+    raw: {
+      name: r.Name,
+      sites,
+      cbrDate: r.DT,
+      cbrSigns: signs,
+      orgType: r.OrgType,
+      domainCreated: whois?.created || null,
+      registrar: whois?.registrar || null,
+      siteStatus: status,
+      checkedAt: today,
+    },
+    facts,
+    domain,
+    sites,
+  };
+}
+
+// ---------- 3. Генерация ----------
+
+const SYSTEM_PROMPT = `Ты пишешь справочные страницы для русскоязычного сайта, который помогает людям проверить финансовую компанию.
+Правила, которые нельзя нарушать:
+- Используй ТОЛЬКО факты из переданного JSON. Не придумывай даты, суммы, адреса, лицензии, отзывы, людей и события.
+- Не называй компанию мошенниками, скамом, разводом, лохотроном. Пиши нейтрально: «по данным Банка России у проекта выявлены признаки…».
+- Не обещай возврат денег и не используй слово «гарантируем».
+- Любую дату пиши словами в том же виде, что в фактах (например «8 декабря 2026»), числа не меняй.
+- Упоминай только сайты из списка sites.
+- Простой язык, короткие абзацы, без канцелярита и без воды.
+Ответ — строго JSON.`;
+
+function userPrompt(raw, baseCategory) {
+  return `Факты о проекте:
+${JSON.stringify(raw, null, 2)}
+
+Раздел сайта по умолчанию: "${baseCategory}". Если из названия и сайтов явно следует криптобиржа (обмен, торговля криптовалютой) — "exchanges", криптокошелёк — "wallets". Иначе оставь раздел по умолчанию.
+
+Верни JSON:
+{
+  "category": "brokers" | "investments" | "exchanges" | "wallets",
+  "summary": "2–3 предложения: что за проект и главный факт из реестра ЦБ",
+  "sections": [
+    {"heading": "Что известно о проекте", "body": "..."},
+    {"heading": "Что означает запись в списке Банка России", "body": "объясни признаки из cbrSigns простыми словами"},
+    {"heading": "На что обратить внимание", "body": "по фактам о домене и сайте; если фактов нет — общие признаки риска"},
+    {"heading": "Если вы уже перевели деньги", "body": "чарджбэк через банк, заявление в полицию, обращение в Банк России, не платить «возвратчикам» за предоплату"}
+  ]
+}
+Заголовки можно перефразировать. Абзацы в body разделяй пустой строкой. Общий объём 2500–4500 символов.`;
+}
+
+async function generate(raw, baseCategory) {
+  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: MODEL,
+      response_format: { type: 'json_object' },
+      temperature: 0.6,
+      messages: [
+        { role: 'system', content: SYSTEM_PROMPT },
+        { role: 'user', content: userPrompt(raw, baseCategory) },
+      ],
+    }),
+    signal: AbortSignal.timeout(120_000),
+  });
+  if (!res.ok) throw new Error(`OpenAI ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  const j = await res.json();
+  return JSON.parse(j.choices[0].message.content);
+}
+
+// ---------- Утилиты состояния ----------
+
+async function readJson(file, fallback) {
+  try { return JSON.parse(await fs.readFile(file, 'utf8')); } catch { return fallback; }
+}
+
+const slugify = (domain) => domain.toLowerCase().replace(/^t\.me\//, 'tg-').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
+
+async function loadExisting() {
+  const files = (await fs.readdir(OUT_DIR).catch(() => [])).filter((f) => f.endsWith('.json'));
+  return Promise.all(files.map(async (f) => JSON.parse(await fs.readFile(path.join(OUT_DIR, f), 'utf8'))));
+}
+
+// ---------- Запуск ----------
+
+async function main() {
+  await fs.mkdir(path.dirname(STATE_FILE), { recursive: true });
+  await fs.mkdir(OUT_DIR, { recursive: true });
+  const state = await readJson(STATE_FILE, { records: {} });
+  const existing = await loadExisting();
+  const usedSlugs = new Set(existing.map((c) => c.slug));
+
+  const rc = await loadCbr();
+  log(`Список ЦБ: ${rc.length} записей`);
+  const candidates = selectCandidates(rc, state);
+  log(`Кандидатов: ${candidates.length}, лимит за запуск: ${LIMIT}`);
+
+  if (!process.env.OPENAI_API_KEY) {
+    log('OPENAI_API_KEY не задан: генерация пропущена, ничего не публикуется.');
+    for (const r of candidates.slice(0, 3)) {
+      const f = await collectFacts(r);
+      log(`  пример фактов для ${r.Name}:`, JSON.stringify(f.raw));
+    }
+    return;
+  }
+
+  let published = 0, rejected = 0;
+  for (const r of candidates) {
+    if (published >= LIMIT) break;
+    const prev = state.records[r.Id] || { attempts: 0 };
+    try {
+      const f = await collectFacts(r);
+      let slug = slugify(f.domain);
+      if (!slug) throw new Error('пустой slug');
+      if (usedSlugs.has(slug)) slug = `${slug}-${r.Id}`;
+
+      const out = await generate(f.raw, r.baseCategory);
+      const company = {
+        slug,
+        category: out.category,
+        name: r.Name,
+        domains: f.sites,
+        status: 'cbr_warning',
+        checkedAt: today,
+        summary: String(out.summary || '').trim(),
+        facts: f.facts,
+        sections: (out.sections || []).map((s) => ({ heading: String(s.heading || '').trim(), body: String(s.body || '').trim() })),
+        cbrId: r.Id,
+        sources: { cbr: `https://www.cbr.ru/inside/warning-list/detail/?id=${r.Id}` },
+      };
+
+      const problems = runChecks(company, f, existing);
+      if (problems.length) {
+        rejected++;
+        state.records[r.Id] = { status: 'rejected', attempts: prev.attempts + 1, problems, at: today };
+        log(`✗ ${r.Name}: ${problems.join('; ')}`);
+        if (!DRY) await fs.appendFile(REJECT_LOG, JSON.stringify({ id: r.Id, name: r.Name, at: today, problems }) + '\n');
+        continue;
+      }
+
+      if (!DRY) await fs.writeFile(path.join(OUT_DIR, `${slug}.json`), JSON.stringify(company, null, 2) + '\n');
+      existing.push(company);
+      usedSlugs.add(slug);
+      state.records[r.Id] = { status: 'published', slug, at: today };
+      published++;
+      log(`✓ ${r.Name} → /${company.category}/${slug}/`);
+    } catch (e) {
+      rejected++;
+      state.records[r.Id] = { status: 'rejected', attempts: prev.attempts + 1, problems: [String(e.message)], at: today };
+      log(`✗ ${r.Name}: ошибка ${e.message}`);
+    }
+  }
+
+  if (!DRY) {
+    await fs.mkdir(path.dirname(STATE_FILE), { recursive: true });
+    await fs.writeFile(STATE_FILE, JSON.stringify(state, null, 1) + '\n');
+  }
+  log(`Итог: опубликовано ${published}, отклонено ${rejected}`);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

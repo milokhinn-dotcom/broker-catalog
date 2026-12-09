@@ -259,6 +259,12 @@
    "slug": "fructuaria-com",
    "at": "2026-12-09",
    "manual": true
+  },
+  "49040:margaturtynas.com": {
+   "status": "published",
+   "slug": "margaturtynas-com",
+   "at": "2026-12-09",
+   "manual": true
   }
  }
 }

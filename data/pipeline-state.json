@@ -89,7 +89,8 @@
   "49018": {
    "status": "published",
    "slug": "forte-fondeza-app",
-   "at": "2026-12-09"
+   "at": "2026-12-09",
+   "manual": true
   },
   "49024": {
    "status": "published",

@@ -719,6 +719,7 @@ async function addManual() {
     facts: f.facts,
     sections: (out.sections || []).map((s) => ({ heading: String(s.heading || '').trim(), body: String(s.body || '').trim() })),
     ...(hit ? { cbrId: hit.Id, sources: { cbr: `https://www.cbr.ru/inside/warning-list/detail/?id=${hit.Id}` } } : { manual: true }),
+    ...(f.raw.readerReports ? { hasReports: true } : {}),
   });
 
   const { company, problems } = await writePage(f.name, r.baseCategory, f, build, others);

@@ -251,6 +251,12 @@
    "slug": "aequitaxes-com",
    "at": "2026-12-09",
    "manual": true
+  },
+  "39776:fructuaria.com": {
+   "status": "published",
+   "slug": "fructuaria-com",
+   "at": "2026-12-09",
+   "manual": true
   }
  }
 }

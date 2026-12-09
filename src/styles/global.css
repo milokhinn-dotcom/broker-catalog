@@ -33,7 +33,9 @@ section { margin: 40px 0; }
 .header-row { display: flex; align-items: center; gap: 28px; min-height: 68px; }
 .logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.18rem; letter-spacing: -.02em; color: var(--ink); text-decoration: none; }
 .logo:hover { color: var(--ink); }
-.logo-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), #0b5d8a); color: #fff; }
+.logo { gap: 8px; }
+.logo-mark { display: grid; place-items: center; height: 32px; padding: 0 8px; border-radius: 8px 8px 8px 2px; background: linear-gradient(135deg, var(--accent), #0b5d8a); color: #fff; font-size: .95rem; font-weight: 800; letter-spacing: .04em; }
+.logo-light .logo-mark { background: #7fdcbb; color: var(--navy); }
 .nav { display: flex; gap: 4px; flex: 1; overflow-x: auto; scrollbar-width: none; }
 .nav::-webkit-scrollbar { display: none; }
 .nav a { color: var(--ink-2); text-decoration: none; white-space: nowrap; font-weight: 500; font-size: .95rem; padding: 8px 12px; border-radius: 8px; }

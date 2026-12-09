@@ -70,8 +70,8 @@ const ld: object[] = [
     <header class="site-header">
       <div class="wrap header-row">
         <a class="logo" href="/" aria-label={`${SITE.name} — на главную`}>
-          <span class="logo-mark"><Icon name="radar" size={20} /></span>
-          <span>{SITE.name}</span>
+          <span class="logo-mark">{SITE.logo.mark}</span>
+          <span>{SITE.logo.text}</span>
         </a>
         <nav class="nav" aria-label="Разделы">
           {CATEGORIES.map((c) => <a href={`/${c.slug}/`} class={path.startsWith(`/${c.slug}/`) ? 'active' : ''}>{c.title}</a>)}
@@ -97,8 +97,8 @@ const ld: object[] = [
       <div class="wrap footer-grid">
         <div class="footer-about">
           <a class="logo logo-light" href="/">
-            <span class="logo-mark"><Icon name="radar" size={20} /></span>
-            <span>{SITE.name}</span>
+            <span class="logo-mark">{SITE.logo.mark}</span>
+            <span>{SITE.logo.text}</span>
           </a>
           <p>{SITE.tagline}. Данные о компаниях собираются из открытых источников: у каждого факта указаны источник и дата проверки.</p>
           <button class="btn btn-small btn-light" type="button" data-open-lead="check">Проверить компанию</button>

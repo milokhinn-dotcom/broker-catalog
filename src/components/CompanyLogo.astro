@@ -1,0 +1,10 @@
+---
+// Значок компании. Если у записи есть свой файл логотипа (поле logo, путь от /public),
+// показываем его, иначе — сгенерированный значок по названию.
+import { companyLogoSvg } from '../lib/logo';
+interface Props { name: string; slug: string; logo?: string; size?: number; class?: string }
+const { name, slug, logo, size = 42, class: cls = '' } = Astro.props;
+---
+{logo
+  ? <img class={`company-logo ${cls}`} src={logo} alt="" width={size} height={size} loading="lazy" style={`width:${size}px;height:${size}px`} />
+  : <span class={`company-logo ${cls}`} style={`width:${size}px;height:${size}px`} set:html={companyLogoSvg(name, slug)} />}

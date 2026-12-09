@@ -32,6 +32,7 @@ export interface Company {
   facts: Fact[];
   sections: Section[];
   demo?: boolean;
+  logo?: string; // необязательный путь к файлу логотипа в /public, иначе значок генерируется
 }
 
 // Демо-записи: вымышленные компании на example-доменах. Показываются, только пока

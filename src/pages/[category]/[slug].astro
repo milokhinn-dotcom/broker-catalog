@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import LeadForm from '../../components/LeadForm.astro';
 import CompanyCard from '../../components/CompanyCard.astro';
 import Icon from '../../components/Icon.astro';
+import CompanyLogo from '../../components/CompanyLogo.astro';
 import { CATEGORIES } from '../../config';
 import { companies, STATUS_LABEL } from '../../data/companies';
 
@@ -26,7 +27,7 @@ const url = `/${c.category}/${c.slug}/`;
   <article class="company">
     <header class="company-head">
       <div class="company-title">
-        <span class="card-avatar">{c.name.trim().charAt(0).toUpperCase()}</span>
+        <CompanyLogo name={c.name} slug={c.slug} logo={c.logo} size={60} />
         <div>
           <span class="kicker">{cat.single}</span>
           <h1>{c.name}</h1>

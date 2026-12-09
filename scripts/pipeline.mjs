@@ -207,7 +207,6 @@ async function generate(raw, baseCategory) {
     body: JSON.stringify({
       model: MODEL,
       response_format: { type: 'json_object' },
-      temperature: 0.6,
       messages: [
         { role: 'system', content: SYSTEM_PROMPT },
         { role: 'user', content: userPrompt(raw, baseCategory) },
@@ -256,9 +255,15 @@ async function main() {
     return;
   }
 
-  let published = 0, rejected = 0;
+  // Защита от бесконечного прогона: не больше LIMIT*3 попыток за запуск,
+  // и остановка после 3 ошибок OpenAI подряд (неверный ключ, модель, лимиты).
+  const MAX_TRIES = LIMIT * 3;
+  let published = 0, rejected = 0, tries = 0, apiErrorsInRow = 0;
   for (const r of candidates) {
     if (published >= LIMIT) break;
+    if (tries >= MAX_TRIES) { log(`Достигнут предел попыток (${MAX_TRIES}), остановка.`); break; }
+    if (apiErrorsInRow >= 3) { log('3 ошибки OpenAI подряд, остановка. Проверьте ключ, модель и баланс.'); break; }
+    tries++;
     const prev = state.records[r.Id] || { attempts: 0 };
     try {
       const f = await collectFacts(r);
@@ -266,7 +271,14 @@ async function main() {
       if (!slug) throw new Error('пустой slug');
       if (usedSlugs.has(slug)) slug = `${slug}-${r.Id}`;
 
-      const out = await generate(f.raw, r.baseCategory);
+      let out;
+      try {
+        out = await generate(f.raw, r.baseCategory);
+        apiErrorsInRow = 0;
+      } catch (e) {
+        apiErrorsInRow++;
+        throw e;
+      }
       const company = {
         slug,
         category: out.category,

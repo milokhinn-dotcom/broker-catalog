@@ -1,0 +1,10 @@
+---
+import { STATUS_LABEL, type Company } from '../data/companies';
+interface Props { c: Company }
+const { c } = Astro.props;
+---
+<a class="card" href={`/${c.category}/${c.slug}/`}>
+  <span class={`badge badge-${c.status}`}>{STATUS_LABEL[c.status]}</span>
+  <span class="card-name">{c.name}</span>
+  <span class="muted small">{c.domains[0]} · проверено {new Date(c.checkedAt).toLocaleDateString('ru-RU')}</span>
+</a>

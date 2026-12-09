@@ -1,0 +1,113 @@
+---
+import '../styles/global.css';
+import { SITE, YANDEX, CATEGORIES } from '../config';
+import LeadPopup from '../components/LeadPopup.astro';
+
+interface Crumb { name: string; url: string }
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  crumbs?: Crumb[];
+  jsonLd?: object[];
+  company?: string;
+}
+const { title, description, noindex = false, crumbs = [], jsonLd = [], company } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const fullTitle = title === SITE.name ? title : `${title} — ${SITE.name}`;
+
+const ld: object[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE.name,
+    url: Astro.site?.href,
+    email: SITE.email,
+  },
+  ...(crumbs.length
+    ? [{
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: crumbs.map((c, i) => ({
+          '@type': 'ListItem', position: i + 1, name: c.name, item: new URL(c.url, Astro.site).href,
+        })),
+      }]
+    : []),
+  ...jsonLd,
+];
+---
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    {YANDEX.webmasterVerification && <meta name="yandex-verification" content={YANDEX.webmasterVerification} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="ru_RU" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {ld.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
+    {YANDEX.metrikaId && (
+      <script is:inline define:vars={{ id: YANDEX.metrikaId }}>
+        (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0];k.async=1;k.src=r;a.parentNode.insertBefore(k,a)})
+        (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+        ym(Number(id), "init", { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: true });
+        window.__ymId = Number(id);
+      </script>
+    )}
+  </head>
+  <body data-company={company}>
+    <header class="site-header">
+      <div class="wrap header-row">
+        <a class="logo" href="/">{SITE.name}</a>
+        <nav class="nav">
+          {CATEGORIES.map((c) => <a href={`/${c.slug}/`}>{c.title}</a>)}
+        </nav>
+        <button class="btn btn-small" type="button" data-open-lead="check">Проверить компанию</button>
+      </div>
+    </header>
+
+    {crumbs.length > 1 && (
+      <nav class="wrap crumbs" aria-label="Хлебные крошки">
+        {crumbs.map((c, i) => (i < crumbs.length - 1 ? <><a href={c.url}>{c.name}</a><span> / </span></> : <span>{c.name}</span>))}
+      </nav>
+    )}
+
+    <main class="wrap">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <div>
+          <div class="logo">{SITE.name}</div>
+          <p class="muted">{SITE.tagline}. Данные о компаниях собираются автоматически из открытых источников; у каждого факта указан источник и дата проверки.</p>
+        </div>
+        <div>
+          <div class="footer-title">Разделы</div>
+          {CATEGORIES.map((c) => <a href={`/${c.slug}/`}>{c.title}</a>)}
+        </div>
+        <div>
+          <div class="footer-title">О проекте</div>
+          <a href="/how-we-check/">Как мы проверяем</a>
+          {SITE.leadSales && <a href="/partners/">Юристы-партнёры</a>}
+          <a href="/privacy/">Политика обработки персональных данных</a>
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        </div>
+      </div>
+      <div class="wrap muted small">
+        {SITE.operator.name ? `${SITE.operator.name}, ИНН ${SITE.operator.inn}${SITE.operator.ogrn ? `, ОГРН ${SITE.operator.ogrn}` : ''}` : ''}
+        <p>Сайт носит информационный характер, не является Банком России и не оказывает юридических услуг.</p>
+      </div>
+    </footer>
+
+    <LeadPopup />
+  </body>
+</html>

@@ -30,6 +30,29 @@ npm run build          # готовый сайт в dist/
 3. Добавьте сайт в [Вебмастер](https://webmaster.yandex.ru/), выберите подтверждение через мета-тег и положите код в `PUBLIC_YANDEX_VERIFICATION`.
 4. В Вебмастере укажите `sitemap-index.xml`, регион и свяжите сайт со счётчиком Метрики.
 
+## Деплой на хостинг (cPanel)
+
+Каждый push в `main` собирает сайт и выкладывает `dist/` по FTPS (`.github/workflows/deploy.yml`).
+
+В GitHub: **Settings → Secrets and variables → Actions**.
+
+| Тип | Имя | Значение |
+| --- | --- | --- |
+| Secret | `FTP_SERVER` | FTP-сервер из cPanel (раздел FTP Accounts) |
+| Secret | `FTP_USERNAME` | логин FTP |
+| Secret | `FTP_PASSWORD` | пароль FTP |
+| Variable | `FTP_DIR` | папка сайта, по умолчанию `public_html/` |
+| Variable | `PUBLIC_YM_ID` | номер счётчика Метрики |
+| Variable | `PUBLIC_YANDEX_VERIFICATION` | код из мета-тега Вебмастера |
+
+## Заявки в Telegram
+
+Формы отправляют заявку в `public/api/lead.php`, он пересылает её в Telegram. Токен бота в репозиторий не попадает: создайте через файловый менеджер cPanel файл `lead-config.php` **на уровень выше** `public_html`:
+
+```php
+<?php return ['bot_token' => 'токен от BotFather', 'chat_id' => 'ID чата'];
+```
+
 ## Секреты
 
 Ключи (`OPENAI_API_KEY`, `TELEGRAM_BOT_TOKEN`) хранятся только в `.env` на сервере. Файл `.env` в git не попадает.

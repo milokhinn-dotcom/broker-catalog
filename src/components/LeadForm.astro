@@ -8,7 +8,12 @@ const endpoint = import.meta.env.PUBLIC_LEAD_ENDPOINT || '';
 const title = variant === 'help' ? 'Уже вложили деньги? Расскажите, что случилось' : 'Проверить компанию бесплатно';
 ---
 <form class="lead-form" data-lead-form data-endpoint={endpoint} id={id} novalidate>
-  <div class="lead-title">{title}</div>
+  <div class="lead-head">
+    <div class="lead-title">{title}</div>
+    <div class="lead-steps" aria-hidden="true"><span class="on"></span><span data-dot2></span></div>
+  </div>
+  <p class="lead-sub muted small" data-sub1>Шаг 1 из 2 · займёт меньше минуты</p>
+  <p class="lead-sub muted small" data-sub2 hidden>Шаг 2 из 2 · куда ответить</p>
 
   <fieldset class="step" data-step="1">
     <label class="field">
@@ -28,7 +33,7 @@ const title = variant === 'help' ? 'Уже вложили деньги? Расс
       <span>Примерная сумма, ₽ (необязательно)</span>
       <input name="amount" inputmode="numeric" placeholder="50 000" />
     </label>
-    <button class="btn" type="button" data-next>Дальше</button>
+    <button class="btn btn-block" type="button" data-next>Дальше</button>
   </fieldset>
 
   <fieldset class="step" data-step="2" hidden>
@@ -54,13 +59,14 @@ const title = variant === 'help' ? 'Уже вложили деньги? Расс
     <p class="muted small">{SITE.leadSales
       ? 'Заявку получит юридическая компания-партнёр и свяжется с вами. Первичная консультация бесплатна. Мы не гарантируем возврат денег и не просим предоплату.'
       : 'Мы свяжемся с вами и подскажем, что можно сделать в вашей ситуации. Мы не гарантируем возврат денег и не просим предоплату.'}</p>
-    <div class="row">
+    <div class="row lead-actions">
       <button class="btn btn-ghost" type="button" data-back>Назад</button>
-      <button class="btn" type="submit">Отправить заявку</button>
+      <button class="btn btn-block" type="submit">Отправить заявку</button>
     </div>
   </fieldset>
 
   <div class="done" hidden>
+    <div class="done-mark"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <div class="lead-title">Заявка принята</div>
     <p>Мы свяжемся с вами в рабочее время. Пока сохраните переписку с компанией и подтверждения платежей.</p>
   </div>
@@ -78,7 +84,13 @@ const title = variant === 'help' ? 'Уже вложили деньги? Расс
     form.dataset.ready = '1';
     const steps = form.querySelectorAll<HTMLElement>('.step');
     const err = form.querySelector<HTMLElement>('.error')!;
-    const show = (n: number) => steps.forEach((s) => (s.hidden = s.dataset.step !== String(n)));
+    const subs = [form.querySelector<HTMLElement>('[data-sub1]'), form.querySelector<HTMLElement>('[data-sub2]')];
+    const dot2 = form.querySelector<HTMLElement>('[data-dot2]');
+    const show = (n: number) => {
+      steps.forEach((s) => (s.hidden = s.dataset.step !== String(n)));
+      subs.forEach((el, i) => el && (el.hidden = i + 1 !== n));
+      dot2?.classList.toggle('on', n === 2);
+    };
 
     form.querySelector('[data-next]')?.addEventListener('click', () => { show(2); goal('lead_step2'); });
     form.querySelector('[data-back]')?.addEventListener('click', () => show(1));
@@ -103,6 +115,8 @@ const title = variant === 'help' ? 'Уже вложили деньги? Расс
         }
         goal('lead_sent');
         steps.forEach((s) => (s.hidden = true));
+        form.querySelector<HTMLElement>('.lead-head')!.hidden = true;
+        subs.forEach((el) => el && (el.hidden = true));
         form.querySelector<HTMLElement>('.done')!.hidden = false;
       } catch {
         err.textContent = 'Не удалось отправить. Попробуйте ещё раз или напишите нам на почту.';

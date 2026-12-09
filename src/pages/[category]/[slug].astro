@@ -1,0 +1,74 @@
+---
+import Base from '../../layouts/Base.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import CompanyCard from '../../components/CompanyCard.astro';
+import { CATEGORIES } from '../../config';
+import { companies, STATUS_LABEL } from '../../data/companies';
+
+export function getStaticPaths() {
+  return companies.map((c) => ({ params: { category: c.category, slug: c.slug }, props: { c } }));
+}
+const { c } = Astro.props;
+const cat = CATEGORIES.find((x) => x.slug === c.category)!;
+const similar = companies.filter((x) => x.category === c.category && x.slug !== c.slug).slice(0, 6);
+const checked = new Date(c.checkedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+const url = `/${c.category}/${c.slug}/`;
+---
+<Base
+  title={`${c.name}: отзывы, лицензия и проверка`}
+  description={`${c.name} (${c.domains[0]}): ${c.summary}`.slice(0, 160)}
+  crumbs={[{ name: 'Главная', url: '/' }, { name: cat.title, url: `/${cat.slug}/` }, { name: c.name, url }]}
+  noindex={c.demo}
+  company={c.name}
+>
+  <article class="company">
+    <header class="company-head">
+      <h1>{c.name}</h1>
+      <span class={`badge badge-${c.status}`}>{STATUS_LABEL[c.status]}</span>
+      <p class="muted small">Данные проверены {checked}</p>
+      <p class="lead">{c.summary}</p>
+      <div class="row">
+        <button class="btn" type="button" data-open-lead="help">Я уже перевёл деньги</button>
+        <button class="btn btn-ghost" type="button" data-open-lead="check">Задать вопрос юристу</button>
+      </div>
+    </header>
+
+    <table class="facts">
+      <caption>Факты о компании</caption>
+      <tbody>
+        <tr><th>Сайт</th><td>{c.domains.join(', ')}</td></tr>
+        {c.facts.map((f) => (
+          <tr>
+            <th>{f.label}</th>
+            <td>{f.value}{f.source && <> · <a href={f.source.url} rel="nofollow noopener" target="_blank">источник: {f.source.title}</a></>}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+
+    {c.sections.length > 2 && (
+      <nav class="toc">
+        <b>Содержание</b>
+        <ol>{c.sections.map((s, i) => <li><a href={`#s${i + 1}`}>{s.heading}</a></li>)}</ol>
+      </nav>
+    )}
+
+    {c.sections.map((s, i) => (
+      <section id={`s${i + 1}`}>
+        <h2>{s.heading}</h2>
+        {s.body.split('\n\n').map((p) => <p>{p}</p>)}
+      </section>
+    ))}
+
+    <aside class="inline-lead"><LeadForm id="lead-company" company={c.name} variant="help" /></aside>
+
+    <p class="muted small">Страница составлена автоматически по открытым источникам и не является утверждением о противоправности деятельности компании. Нашли ошибку или вы представитель компании? Напишите на почту из подвала — проверим и исправим.</p>
+  </article>
+
+  {similar.length > 0 && (
+    <section>
+      <h2>Похожие компании</h2>
+      <div class="grid3">{similar.map((x) => <CompanyCard c={x} />)}</div>
+    </section>
+  )}
+</Base>

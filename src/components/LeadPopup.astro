@@ -1,0 +1,51 @@
+---
+import LeadForm from './LeadForm.astro';
+---
+<dialog class="lead-popup" id="lead-popup">
+  <button class="popup-close" type="button" aria-label="Закрыть" data-close-lead>×</button>
+  <LeadForm id="lead-popup-form" />
+</dialog>
+<button class="float-btn" type="button" data-open-lead="help">Нужна помощь юриста</button>
+
+<script>
+  const dlg = document.getElementById('lead-popup') as HTMLDialogElement;
+  const KEY = 'lead_popup_shown_at';
+  const THREE_DAYS = 3 * 24 * 3600 * 1000;
+
+  function open(variant?: string) {
+    if (!dlg || dlg.open) return;
+    const help = dlg.querySelector<HTMLInputElement>('input[name="situation"][value="card"]');
+    const check = dlg.querySelector<HTMLInputElement>('input[name="situation"][value="check"]');
+    if (variant === 'help' && help) help.checked = true;
+    if (variant === 'check' && check) check.checked = true;
+    const company = document.body.dataset.company;
+    const input = dlg.querySelector<HTMLInputElement>('input[name="company"]');
+    if (company && input && !input.value) input.value = company;
+    dlg.showModal();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-open-lead]').forEach((b) =>
+    b.addEventListener('click', () => open(b.dataset.openLead)),
+  );
+  dlg?.querySelector('[data-close-lead]')?.addEventListener('click', () => dlg.close());
+  dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+
+  // Попап на уходе: не чаще раза в 3 дня.
+  function autoOpen() {
+    const last = Number(localStorage.getItem(KEY) || 0);
+    if (Date.now() - last < THREE_DAYS) return;
+    localStorage.setItem(KEY, String(Date.now()));
+    open(document.body.dataset.company ? 'help' : 'check');
+  }
+  document.addEventListener('mouseout', (e) => {
+    if (!e.relatedTarget && e.clientY <= 0) autoOpen();
+  });
+  // Мобильные: быстрая прокрутка вверх после того, как прочитали половину страницы.
+  let lastY = 0, deep = false;
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    if (y > document.body.scrollHeight * 0.5) deep = true;
+    if (deep && lastY - y > 120) autoOpen();
+    lastY = y;
+  }, { passive: true });
+</script>

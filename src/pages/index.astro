@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import LeadForm from '../components/LeadForm.astro';
+import CompanyCard from '../components/CompanyCard.astro';
+import { SITE, CATEGORIES } from '../config';
+import { companies } from '../data/companies';
+const latest = [...companies].sort((a, b) => b.checkedAt.localeCompare(a.checkedAt)).slice(0, 12);
+---
+<Base title={SITE.name} description={SITE.description}>
+  <section class="hero">
+    <div>
+      <h1>Проверьте финансовую компанию, прежде чем переводить деньги</h1>
+      <p class="lead">Сверяем брокеров, инвестпроекты и криптосервисы с реестрами Банка России, данными WHOIS и самих сайтов. У каждого факта — ссылка на источник и дата проверки.</p>
+      <ul class="checks">
+        <li>Список Банка России с признаками нелегальной деятельности</li>
+        <li>Лицензии и возраст домена</li>
+        <li>Что делать, если деньги уже переведены</li>
+      </ul>
+    </div>
+    <LeadForm id="lead-hero" />
+  </section>
+
+  <section>
+    <h2>Разделы</h2>
+    <div class="grid4">
+      {CATEGORIES.map((c) => (
+        <a class="card" href={`/${c.slug}/`}>
+          <span class="card-name">{c.title}</span>
+          <span class="muted small">{c.intro}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <h2>Недавно проверенные</h2>
+    <div class="grid3">{latest.map((c) => <CompanyCard c={c} />)}</div>
+  </section>
+
+  <section class="trust">
+    <h2>Почему нам можно доверять</h2>
+    <div class="grid3">
+      <div><b>Только проверяемые факты.</b> Мы не называем компании мошенниками — мы показываем, что о них известно, и даём ссылку на источник.</div>
+      <div><b>Честно о помощи.</b> Заявку получает юридическая компания-партнёр. Первичная консультация бесплатна, гарантий возврата мы не даём.</div>
+      <div><b>Мы не пишем первыми.</b> Не просим доступ к кошельку и не берём предоплату «за разблокировку». Если вам так пишут от нашего имени — это обман.</div>
+    </div>
+  </section>
+</Base>

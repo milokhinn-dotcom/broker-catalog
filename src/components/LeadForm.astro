@@ -1,0 +1,107 @@
+---
+// Форма заявки в 2 шага. Отправка в Telegram подключается на неделе 2
+// (переменная PUBLIC_LEAD_ENDPOINT). Без неё форма работает в демо-режиме.
+interface Props { company?: string; variant?: 'check' | 'help'; id?: string }
+const { company = '', variant = 'check', id = 'lead' } = Astro.props;
+const endpoint = import.meta.env.PUBLIC_LEAD_ENDPOINT || '';
+const title = variant === 'help' ? 'Уже вложили деньги? Расскажите, что случилось' : 'Проверить компанию бесплатно';
+---
+<form class="lead-form" data-lead-form data-endpoint={endpoint} id={id} novalidate>
+  <div class="lead-title">{title}</div>
+
+  <fieldset class="step" data-step="1">
+    <label class="field">
+      <span>Название или сайт компании</span>
+      <input name="company" value={company} placeholder="например, example-broker.com" />
+    </label>
+    <div class="field">
+      <span>Ваша ситуация</span>
+      <div class="chips">
+        <label><input type="radio" name="situation" value="check" checked={variant === 'check'} /> Хочу проверить до вложения</label>
+        <label><input type="radio" name="situation" value="card" checked={variant === 'help'} /> Перевёл с карты</label>
+        <label><input type="radio" name="situation" value="crypto" /> Перевёл криптовалюту</label>
+        <label><input type="radio" name="situation" value="bank" /> Банковский перевод</label>
+      </div>
+    </div>
+    <label class="field" data-amount>
+      <span>Примерная сумма, ₽ (необязательно)</span>
+      <input name="amount" inputmode="numeric" placeholder="50 000" />
+    </label>
+    <button class="btn" type="button" data-next>Дальше</button>
+  </fieldset>
+
+  <fieldset class="step" data-step="2" hidden>
+    <label class="field">
+      <span>Как к вам обращаться</span>
+      <input name="name" autocomplete="given-name" />
+    </label>
+    <label class="field">
+      <span>Телефон или Telegram</span>
+      <input name="contact" required placeholder="+7 900 000-00-00 или @username" />
+    </label>
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <label class="consent">
+      <input type="checkbox" name="consent_pd" required />
+      <span>Согласен на обработку персональных данных в соответствии с <a href="/privacy/" target="_blank">политикой</a></span>
+    </label>
+    <label class="consent">
+      <input type="checkbox" name="consent_transfer" required />
+      <span>Согласен на передачу моих данных <a href="/partners/" target="_blank">юридическим компаниям-партнёрам</a> для консультации</span>
+    </label>
+    <p class="muted small">Заявку получит юридическая компания-партнёр и свяжется с вами. Первичная консультация бесплатна. Мы не гарантируем возврат денег и не просим предоплату.</p>
+    <div class="row">
+      <button class="btn btn-ghost" type="button" data-back>Назад</button>
+      <button class="btn" type="submit">Отправить заявку</button>
+    </div>
+  </fieldset>
+
+  <div class="done" hidden>
+    <div class="lead-title">Заявка принята</div>
+    <p>Юрист-партнёр свяжется с вами в рабочее время. Пока сохраните переписку с компанией и подтверждения платежей.</p>
+  </div>
+  <p class="error" hidden></p>
+</form>
+
+<script>
+  function goal(name: string) {
+    const w = window as any;
+    if (w.ym && w.__ymId) w.ym(w.__ymId, 'reachGoal', name);
+  }
+
+  document.querySelectorAll<HTMLFormElement>('[data-lead-form]').forEach((form) => {
+    if (form.dataset.ready) return;
+    form.dataset.ready = '1';
+    const steps = form.querySelectorAll<HTMLElement>('.step');
+    const err = form.querySelector<HTMLElement>('.error')!;
+    const show = (n: number) => steps.forEach((s) => (s.hidden = s.dataset.step !== String(n)));
+
+    form.querySelector('[data-next]')?.addEventListener('click', () => { show(2); goal('lead_step2'); });
+    form.querySelector('[data-back]')?.addEventListener('click', () => show(1));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.hidden = true;
+      const data = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+      if (data.website) return; // honeypot
+      if (!data.contact?.trim()) { err.textContent = 'Укажите телефон или Telegram.'; err.hidden = false; return; }
+      if (!data.consent_pd || !data.consent_transfer) { err.textContent = 'Нужны оба согласия, иначе мы не сможем передать заявку юристу.'; err.hidden = false; return; }
+
+      const payload = { ...data, page: location.pathname, referrer: document.referrer, utm: location.search };
+      const endpoint = form.dataset.endpoint;
+      try {
+        if (endpoint) {
+          const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+          if (!r.ok) throw new Error(String(r.status));
+        } else {
+          console.info('[lead demo] отправка не подключена', payload);
+        }
+        goal('lead_sent');
+        steps.forEach((s) => (s.hidden = true));
+        form.querySelector<HTMLElement>('.done')!.hidden = false;
+      } catch {
+        err.textContent = 'Не удалось отправить. Попробуйте ещё раз или напишите нам на почту.';
+        err.hidden = false;
+      }
+    });
+  });
+</script>

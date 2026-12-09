@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import CompanyCard from '../../components/CompanyCard.astro';
+import { CATEGORIES } from '../../config';
+import { companies } from '../../data/companies';
+
+export function getStaticPaths() {
+  return CATEGORIES.map((c) => ({ params: { category: c.slug }, props: { cat: c } }));
+}
+const { cat } = Astro.props;
+const list = companies.filter((c) => c.category === cat.slug).sort((a, b) => b.checkedAt.localeCompare(a.checkedAt));
+---
+<Base
+  title={`${cat.title}: проверка по реестрам Банка России`}
+  description={`${cat.title} — проверка по открытым данным: список Банка России, лицензии, возраст домена. ${cat.intro}`}
+  crumbs={[{ name: 'Главная', url: '/' }, { name: cat.title, url: `/${cat.slug}/` }]}
+  noindex={list.every((c) => c.demo)}
+>
+  <h1>{cat.title}</h1>
+  <p class="lead">{cat.intro} Проверено компаний: {list.length}.</p>
+  {list.length ? <div class="grid3">{list.map((c) => <CompanyCard c={c} />)}</div> : <p class="muted">Скоро здесь появятся проверенные компании.</p>}
+</Base>

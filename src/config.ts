@@ -23,7 +23,7 @@ export const SITE = {
 
 // Идентификаторы Яндекса берутся из переменных окружения при сборке.
 export const YANDEX = {
-  metrikaId: import.meta.env.PUBLIC_YM_ID || '',
+  metrikaId: import.meta.env.PUBLIC_YM_ID || '114979366',
   webmasterVerification: import.meta.env.PUBLIC_YANDEX_VERIFICATION || '',
 };
 

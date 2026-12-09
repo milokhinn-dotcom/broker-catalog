@@ -12,8 +12,14 @@ import LeadForm from './LeadForm.astro';
   const KEY = 'lead_popup_shown_at';
   const THREE_DAYS = 3 * 24 * 3600 * 1000;
 
+  function goal(name: string, params?: Record<string, string>) {
+    const w = window as any;
+    if (w.ym && w.__ymId) w.ym(w.__ymId, 'reachGoal', name, params);
+  }
+
   function open(variant?: string) {
     if (!dlg || dlg.open) return;
+    goal('lead_popup_open', { variant: variant || 'auto' });
     const help = dlg.querySelector<HTMLInputElement>('input[name="situation"][value="card"]');
     const check = dlg.querySelector<HTMLInputElement>('input[name="situation"][value="check"]');
     if (variant === 'help' && help) help.checked = true;
@@ -25,7 +31,12 @@ import LeadForm from './LeadForm.astro';
   }
 
   document.querySelectorAll<HTMLElement>('[data-open-lead]').forEach((b) =>
-    b.addEventListener('click', () => open(b.dataset.openLead)),
+    b.addEventListener('click', () => {
+      // Где нажали: шапка, блок на странице компании, плитка каталога, плавающая кнопка и т.д.
+      const place = ['site-header', 'company-head', 'lead-cta', 'card-cta', 'cat-cta', 'float-btn', 'cta-band'].find((c) => b.classList.contains(c) || b.closest(`.${c}`)) || 'other';
+      goal('cta_click', { variant: b.dataset.openLead || '', place });
+      open(b.dataset.openLead);
+    }),
   );
   dlg?.querySelector('[data-close-lead]')?.addEventListener('click', () => dlg.close());
   dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });

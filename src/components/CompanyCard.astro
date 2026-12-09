@@ -1,10 +1,22 @@
 ---
 import { STATUS_LABEL, type Company } from '../data/companies';
+import { CATEGORIES } from '../config';
+import Icon from './Icon.astro';
 interface Props { c: Company }
 const { c } = Astro.props;
+const cat = CATEGORIES.find((x) => x.slug === c.category);
 ---
 <a class="card" href={`/${c.category}/${c.slug}/`}>
+  <span class="card-top">
+    <span class="card-avatar">{c.name.trim().charAt(0).toUpperCase()}</span>
+    <span>
+      <span class="card-name">{c.name}</span><br />
+      <span class="card-domain">{c.domains[0]}</span>
+    </span>
+  </span>
   <span class={`badge badge-${c.status}`}>{STATUS_LABEL[c.status]}</span>
-  <span class="card-name">{c.name}</span>
-  <span class="muted small">{c.domains[0]} · проверено {new Date(c.checkedAt).toLocaleDateString('ru-RU')}</span>
+  <span class="card-meta">
+    <span>{cat?.title}</span>
+    <span><Icon name="clock" size={14} /> {new Date(c.checkedAt).toLocaleDateString('ru-RU')}</span>
+  </span>
 </a>

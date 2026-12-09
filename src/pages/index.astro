@@ -2,47 +2,206 @@
 import Base from '../layouts/Base.astro';
 import LeadForm from '../components/LeadForm.astro';
 import CompanyCard from '../components/CompanyCard.astro';
+import Icon from '../components/Icon.astro';
 import { SITE, CATEGORIES } from '../config';
 import { companies } from '../data/companies';
-const latest = [...companies].sort((a, b) => b.checkedAt.localeCompare(a.checkedAt)).slice(0, 12);
+
+const latest = [...companies].sort((a, b) => b.checkedAt.localeCompare(a.checkedAt)).slice(0, 6);
+const catIcon: Record<string, string> = { brokers: 'chart', investments: 'briefcase', exchanges: 'exchange', wallets: 'wallet' };
+const catCount = (slug: string) => companies.filter((c) => c.category === slug).length;
+
+const steps = [
+  { icon: 'search', title: 'Укажите компанию', text: 'Название, сайт или ссылку на страницу, куда вас просят перевести деньги.' },
+  { icon: 'bank', title: 'Сверяем с открытыми данными', text: 'Список Банка России, реестры лицензий, WHOIS домена и сведения с сайта компании.' },
+  { icon: 'doc', title: 'Получаете понятный ответ', text: 'Что известно о компании, откуда эти данные и что делать дальше в вашей ситуации.' },
+];
+
+const sources = [
+  { icon: 'bank', title: 'Список Банка России', text: 'Компании с выявленными признаками нелегальной деятельности на финансовом рынке.' },
+  { icon: 'shield', title: 'Реестры лицензий', text: 'Есть ли у компании лицензия брокера, дилера, управляющей компании.' },
+  { icon: 'globe', title: 'Домен и зеркала', text: 'Когда зарегистрирован сайт, сколько у него копий и кто указан владельцем.' },
+  { icon: 'doc', title: 'Сведения с сайта', text: 'Юрлицо, адрес, заявленный регулятор, условия вывода денег.' },
+];
+
+const redFlags = [
+  'Обещают гарантированный доход или «без риска»',
+  'Торопят: бонус «только сегодня», звонки каждый день',
+  'Просят оплатить «налог» или «комиссию», чтобы вывести деньги',
+  'Нет юрлица, адреса и лицензии на сайте',
+  'Домен зарегистрирован несколько месяцев назад',
+  'Просят установить программу удалённого доступа',
+];
+
+const faq = [
+  { q: 'Сколько стоит проверка?', a: 'Проверка компании на сайте бесплатна. Мы не просим предоплату ни за проверку, ни за консультацию.' },
+  { q: 'Откуда берутся данные о компаниях?', a: 'Из открытых источников: списка Банка России с признаками нелегальной деятельности, реестров участников финансового рынка, данных WHOIS и самого сайта компании. У каждого факта на странице указаны источник и дата проверки.' },
+  { q: 'Почему вы не пишете, что компания — мошенник?', a: 'Такой вывод может сделать только суд. Мы показываем проверяемые факты: есть ли компания в списке Банка России, найдена ли лицензия, сколько лет домену. Выводы вы делаете сами.' },
+  { q: 'Я уже перевёл деньги. Что делать?', a: 'Не переводите больше ничего, даже «комиссию за вывод». Сохраните переписку, чеки и выписки, сделайте скриншоты личного кабинета. Оставьте заявку: подскажем, какие шаги возможны в вашей ситуации. Возврат денег мы не гарантируем.' },
+  { q: 'Можно ли вернуть деньги?', a: 'Зависит от способа перевода и того, сколько прошло времени. По картам иногда помогает оспаривание платежа через банк, в других случаях — заявление в полицию и обращение в суд. Честно скажем, если шансов мало.' },
+  { q: 'Вы пишете клиентам первыми?', a: 'Нет. Мы не звоним и не пишем первыми, не просим доступ к кошельку или банковскому приложению. Если кто-то делает это от нашего имени, это обман.' },
+];
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
 ---
-<Base title={SITE.name} description={SITE.description}>
+<Base title={SITE.name} description={SITE.description} jsonLd={[faqLd]} bare>
   <section class="hero">
-    <div>
-      <h1>Проверьте финансовую компанию, прежде чем переводить деньги</h1>
-      <p class="lead">Сверяем брокеров, инвестпроекты и криптосервисы с реестрами Банка России, данными WHOIS и самих сайтов. У каждого факта — ссылка на источник и дата проверки.</p>
-      <ul class="checks">
-        <li>Список Банка России с признаками нелегальной деятельности</li>
-        <li>Лицензии и возраст домена</li>
-        <li>Что делать, если деньги уже переведены</li>
-      </ul>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow"><Icon name="shield" size={16} /> Проверка по открытым данным</span>
+        <h1>Проверьте финансовую компанию, <span class="hl">прежде чем переводить деньги</span></h1>
+        <p class="hero-lead">Сверяем брокеров, инвестпроекты и криптосервисы со списком Банка России, реестрами лицензий и данными о домене. У каждого факта есть источник и дата проверки.</p>
+        <ul class="hero-points">
+          <li><Icon name="check" size={18} /> Есть ли компания в списке Банка России</li>
+          <li><Icon name="check" size={18} /> Лицензия, возраст домена, зеркала сайта</li>
+          <li><Icon name="check" size={18} /> Что делать, если деньги уже переведены</li>
+        </ul>
+        <div class="hero-stats">
+          <div><b>0 ₽</b><span>проверка и первичная консультация</span></div>
+          <div><b>4</b><span>вида открытых источников</span></div>
+          <div><b>1 минута</b><span>чтобы оставить заявку</span></div>
+        </div>
+      </div>
+      <div class="hero-form">
+        <LeadForm id="lead-hero" />
+        <p class="hero-form-note"><Icon name="lock" size={14} /> Ваши данные не публикуются на сайте</p>
+      </div>
     </div>
-    <LeadForm id="lead-hero" />
   </section>
 
-  <section>
-    <h2>Разделы</h2>
-    <div class="grid4">
-      {CATEGORIES.map((c) => (
-        <a class="card" href={`/${c.slug}/`}>
-          <span class="card-name">{c.title}</span>
-          <span class="muted small">{c.intro}</span>
-        </a>
-      ))}
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Каталог</span>
+        <h2>Что можно проверить</h2>
+        <p>Выберите тип компании или оставьте заявку, если нужной нет в каталоге.</p>
+      </div>
+      <div class="cat-grid">
+        {CATEGORIES.map((c) => (
+          <a class="cat-card" href={`/${c.slug}/`}>
+            <span class="cat-icon"><Icon name={catIcon[c.slug]} /></span>
+            <span class="cat-title">{c.title}</span>
+            <span class="cat-text">{c.intro}</span>
+            <span class="cat-more">{catCount(c.slug) ? `Проверено: ${catCount(c.slug)}` : 'Открыть раздел'} <Icon name="arrow" size={16} /></span>
+          </a>
+        ))}
+      </div>
     </div>
   </section>
 
-  <section>
-    <h2>Недавно проверенные</h2>
-    <div class="grid3">{latest.map((c) => <CompanyCard c={c} />)}</div>
+  <section class="section section-alt">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Как это работает</span>
+        <h2>Три шага до понятного ответа</h2>
+      </div>
+      <ol class="steps">
+        {steps.map((s, i) => (
+          <li class="step-card">
+            <span class="step-num">{i + 1}</span>
+            <span class="step-icon"><Icon name={s.icon} /></span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
   </section>
 
-  <section class="trust">
-    <h2>Почему нам можно доверять</h2>
-    <div class="grid3">
-      <div><b>Только проверяемые факты.</b> Мы не называем компании мошенниками — мы показываем, что о них известно, и даём ссылку на источник.</div>
-      <div><b>Честно о помощи.</b> Первичная консультация бесплатна. Гарантий возврата денег мы не даём и предоплату не берём.</div>
-      <div><b>Мы не пишем первыми.</b> Не просим доступ к кошельку и не берём предоплату «за разблокировку». Если вам так пишут от нашего имени — это обман.</div>
+  <section class="section">
+    <div class="wrap split">
+      <div>
+        <span class="kicker">Источники</span>
+        <h2>Что мы смотрим при проверке</h2>
+        <p class="muted">Только данные, которые можно перепроверить самостоятельно. Подробно о методике — на странице <a href="/how-we-check/">«Как мы проверяем»</a>.</p>
+        <div class="source-grid">
+          {sources.map((s) => (
+            <div class="source">
+              <span class="source-icon"><Icon name={s.icon} size={22} /></span>
+              <div><b>{s.title}</b><p>{s.text}</p></div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <aside class="flags">
+        <div class="flags-head"><Icon name="alert" size={22} /> Тревожные признаки</div>
+        <ul>{redFlags.map((f) => <li>{f}</li>)}</ul>
+        <p>Узнали свою ситуацию? Не переводите деньги, пока не проверите компанию.</p>
+        <button class="btn btn-warn btn-block" type="button" data-open-lead="check">Проверить бесплатно</button>
+      </aside>
+    </div>
+  </section>
+
+  {latest.length > 0 && (
+    <section class="section section-alt">
+      <div class="wrap">
+        <div class="section-head section-head-row">
+          <div>
+            <span class="kicker">Свежие проверки</span>
+            <h2>Недавно проверенные компании</h2>
+          </div>
+        </div>
+        <div class="grid3">{latest.map((c) => <CompanyCard c={c} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Принципы</span>
+        <h2>Почему нам можно доверять</h2>
+      </div>
+      <div class="trust-grid">
+        <div class="trust-card">
+          <span class="trust-icon"><Icon name="doc" /></span>
+          <h3>Только проверяемые факты</h3>
+          <p>Мы не навешиваем ярлыков. Показываем, что известно о компании, и даём ссылку на источник.</p>
+        </div>
+        <div class="trust-card">
+          <span class="trust-icon"><Icon name="ban" /></span>
+          <h3>Без предоплаты и гарантий</h3>
+          <p>Проверка и первичная консультация бесплатны. Мы не обещаем вернуть деньги, потому что никто не может это гарантировать.</p>
+        </div>
+        <div class="trust-card">
+          <span class="trust-icon"><Icon name="chat" /></span>
+          <h3>Мы не пишем первыми</h3>
+          <p>Не звоним, не просим доступ к кошельку и не берём плату «за разблокировку». Если вам так пишут от нашего имени, это обман.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="wrap faq-wrap">
+      <div class="section-head">
+        <span class="kicker">Вопросы и ответы</span>
+        <h2>Частые вопросы</h2>
+        <p>Не нашли ответ? <button class="link-btn" type="button" data-open-lead="check">Задайте вопрос</button>, мы ответим.</p>
+      </div>
+      <div class="faq">
+        {faq.map((f, i) => (
+          <details open={i === 0}>
+            <summary>{f.q}<span class="faq-toggle"><Icon name="plus" size={18} /></span></summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="cta-band">
+        <div>
+          <h2>Уже перевели деньги?</h2>
+          <p>Не отправляйте больше ничего, даже «комиссию за вывод». Расскажите, что случилось, и мы подскажем, какие шаги возможны.</p>
+        </div>
+        <button class="btn btn-light btn-lg" type="button" data-open-lead="help">Описать ситуацию <Icon name="arrow" size={18} /></button>
+      </div>
     </div>
   </section>
 </Base>

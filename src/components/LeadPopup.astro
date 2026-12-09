@@ -5,7 +5,7 @@ import LeadForm from './LeadForm.astro';
   <button class="popup-close" type="button" aria-label="Закрыть" data-close-lead>×</button>
   <LeadForm id="lead-popup-form" />
 </dialog>
-<button class="float-btn" type="button" data-open-lead="help">Нужна помощь юриста</button>
+<button class="float-btn" type="button" data-open-lead="help"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5z"/></svg> Уже перевели деньги?</button>
 
 <script>
   const dlg = document.getElementById('lead-popup') as HTMLDialogElement;
@@ -29,6 +29,18 @@ import LeadForm from './LeadForm.astro';
   );
   dlg?.querySelector('[data-close-lead]')?.addEventListener('click', () => dlg.close());
   dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+
+  // Плавающую кнопку прячем, пока на экране видна форма заявки.
+  const floatBtn = document.querySelector<HTMLElement>('.float-btn');
+  const inlineForms = [...document.querySelectorAll<HTMLElement>('[data-lead-form]')].filter((f) => !dlg?.contains(f));
+  if (floatBtn && inlineForms.length && 'IntersectionObserver' in window) {
+    const visible = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
+      floatBtn.classList.toggle('is-hidden', visible.size > 0);
+    });
+    inlineForms.forEach((f) => io.observe(f));
+  }
 
   // Попап на уходе: не чаще раза в 3 дня.
   function autoOpen() {

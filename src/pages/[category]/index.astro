@@ -16,7 +16,17 @@ const list = companies.filter((c) => c.category === cat.slug).sort((a, b) => b.c
   crumbs={[{ name: 'Главная', url: '/' }, { name: cat.title, url: `/${cat.slug}/` }]}
   noindex={list.every((c) => c.demo)}
 >
-  <h1>{cat.title}</h1>
-  <p class="lead">{cat.intro} Проверено компаний: {list.length}.</p>
-  {list.length ? <div class="grid3">{list.map((c) => <CompanyCard c={c} />)}</div> : <p class="muted">Скоро здесь появятся проверенные компании.</p>}
+  <div class="page-head">
+    <span class="kicker">Каталог</span>
+    <h1>{cat.title}</h1>
+    <p class="lead">{cat.intro} Проверено компаний: {list.length}.</p>
+  </div>
+  {list.length ? <div class="grid3">{list.map((c) => <CompanyCard c={c} />)}</div> : <p class="empty">Скоро здесь появятся проверенные компании.</p>}
+  <div class="cat-cta">
+    <div>
+      <h2>Не нашли нужную компанию?</h2>
+      <p>Оставьте название или сайт, и мы проверим её по открытым данным.</p>
+    </div>
+    <button class="btn" type="button" data-open-lead="check">Проверить компанию</button>
+  </div>
 </Base>

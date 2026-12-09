@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import LeadForm from '../../components/LeadForm.astro';
 import CompanyCard from '../../components/CompanyCard.astro';
+import Icon from '../../components/Icon.astro';
 import { CATEGORIES } from '../../config';
 import { companies, STATUS_LABEL } from '../../data/companies';
 
@@ -21,15 +22,22 @@ const url = `/${c.category}/${c.slug}/`;
   noindex={c.demo}
   company={c.name}
 >
+  <div class="company-layout">
   <article class="company">
     <header class="company-head">
-      <h1>{c.name}</h1>
+      <div class="company-title">
+        <span class="card-avatar">{c.name.trim().charAt(0).toUpperCase()}</span>
+        <div>
+          <span class="kicker">{cat.single}</span>
+          <h1>{c.name}</h1>
+        </div>
+      </div>
       <span class={`badge badge-${c.status}`}>{STATUS_LABEL[c.status]}</span>
-      <p class="muted small">Данные проверены {checked}</p>
+      <span class="company-checked"><Icon name="clock" size={15} /> Данные проверены {checked}</span>
       <p class="lead">{c.summary}</p>
       <div class="row">
         <button class="btn" type="button" data-open-lead="help">Я уже перевёл деньги</button>
-        <button class="btn btn-ghost" type="button" data-open-lead="check">Задать вопрос юристу</button>
+        <button class="btn btn-ghost" type="button" data-open-lead="check">Задать вопрос</button>
       </div>
     </header>
 
@@ -62,8 +70,14 @@ const url = `/${c.category}/${c.slug}/`;
 
     <aside class="inline-lead"><LeadForm id="lead-company" company={c.name} variant="help" /></aside>
 
-    <p class="muted small">Страница составлена автоматически по открытым источникам и не является утверждением о противоправности деятельности компании. Нашли ошибку или вы представитель компании? Напишите на почту из подвала — проверим и исправим.</p>
+    <p class="muted small disclaimer">Страница составлена автоматически по открытым источникам и не является утверждением о противоправности деятельности компании. Нашли ошибку или вы представитель компании? Напишите на почту из подвала — проверим и исправим.</p>
   </article>
+
+  <aside class="company-aside">
+    <LeadForm id="lead-company-aside" company={c.name} variant="help" />
+    <div class="aside-note"><Icon name="alert" size={20} /><span>Никому не платите «комиссию» или «налог» за вывод денег: это частая схема повторного обмана.</span></div>
+  </aside>
+  </div>
 
   {similar.length > 0 && (
     <section>

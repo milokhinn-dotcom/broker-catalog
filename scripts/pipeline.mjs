@@ -425,7 +425,23 @@ async function readJson(file, fallback) {
   try { return JSON.parse(await fs.readFile(file, 'utf8')); } catch { return fallback; }
 }
 
-const slugify = (domain) => domain.toLowerCase().replace(/^t\.me\//, 'tg-').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
+// Адрес страницы — только бренд, без зоны: fructuaria.com → fructuaria, bitget-pro.my.id → bitget-pro-my.
+export const slugify = (domain) => {
+  const d = String(domain).toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '');
+  const raw = d.startsWith('t.me/') ? `tg-${d.slice(5)}` : d.split('/')[0].split('.').slice(0, -1).join('-') || d;
+  return raw.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
+};
+// Если бренд уже занят (тот же бренд в другой зоне) — добавляем зону, потом номер.
+export function uniqueSlug(domain, used) {
+  const base = slugify(domain);
+  if (!base) return '';
+  if (!used.has(base)) return base;
+  const tld = String(domain).toLowerCase().split('/')[0].split('.').pop().replace(/[^a-z0-9]/g, '');
+  if (tld && !used.has(`${base}-${tld}`)) return `${base}-${tld}`;
+  let n = 2;
+  while (used.has(`${base}-${n}`)) n++;
+  return `${base}-${n}`;
+}
 
 async function loadExisting() {
   const files = (await fs.readdir(OUT_DIR).catch(() => [])).filter((f) => f.endsWith('.json'));
@@ -587,9 +603,8 @@ async function main() {
     if (splitSites(r.Site).some((site) => knownDomains.has(rootDomain(site)))) continue;
     try {
       const f = await collectFacts(r);
-      let slug = slugify(f.domain);
+      const slug = uniqueSlug(f.domain, usedSlugs);
       if (!slug) throw new Error('пустой slug');
-      if (usedSlugs.has(slug)) slug = `${slug}-${r.Id}`;
 
       const build = (out) => ({
         slug,
@@ -692,8 +707,7 @@ async function addManual() {
 
   const others = dup ? existing.filter((c) => c !== dup) : existing;
   const usedSlugs = new Set(others.map((c) => c.slug));
-  let slug = dup ? dup.slug : slugify(domain);
-  if (usedSlugs.has(slug)) slug = `${slug}-${Date.now().toString(36)}`;
+  const slug = dup ? dup.slug : uniqueSlug(domain, usedSlugs);
   const build = (out) => ({
     slug,
     category: dup ? dup.category : category || out.category,
@@ -764,7 +778,7 @@ async function telegram(text) {
   }
 }
 
-(process.env.ADD_SITE ? addManual() : main()).catch((e) => {
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) (process.env.ADD_SITE ? addManual() : main()).catch((e) => {
   console.error(e);
   process.exit(1);
 });

@@ -1,0 +1,202 @@
+[
+ {
+  "from": "/brokers/aequitaxes-com/",
+  "to": "/brokers/aequitaxes/"
+ },
+ {
+  "from": "/brokers/apexhybridcapital-live/",
+  "to": "/brokers/apexhybridcapital/"
+ },
+ {
+  "from": "/brokers/apextrademarkets-com/",
+  "to": "/brokers/apextrademarkets/"
+ },
+ {
+  "from": "/brokers/arabshell-app/",
+  "to": "/brokers/arabshell/"
+ },
+ {
+  "from": "/brokers/asp-finance-com/",
+  "to": "/brokers/asp-finance/"
+ },
+ {
+  "from": "/brokers/aviobull-live/",
+  "to": "/brokers/aviobull/"
+ },
+ {
+  "from": "/brokers/bitget-pro-my-id/",
+  "to": "/brokers/bitget-pro-my/"
+ },
+ {
+  "from": "/brokers/bitgonzoltd-com/",
+  "to": "/brokers/bitgonzoltd/"
+ },
+ {
+  "from": "/investments/blue-miner-site/",
+  "to": "/investments/blue-miner/"
+ },
+ {
+  "from": "/investments/bullerytrade-com/",
+  "to": "/investments/bullerytrade/"
+ },
+ {
+  "from": "/brokers/bullfieldhd-com/",
+  "to": "/brokers/bullfieldhd/"
+ },
+ {
+  "from": "/investments/centurex-it-com/",
+  "to": "/investments/centurex-it/"
+ },
+ {
+  "from": "/brokers/colixra-com/",
+  "to": "/brokers/colixra/"
+ },
+ {
+  "from": "/brokers/dailycapitalearners-com/",
+  "to": "/brokers/dailycapitalearners/"
+ },
+ {
+  "from": "/brokers/digital-holding-company/",
+  "to": "/brokers/digital-holding/"
+ },
+ {
+  "from": "/investments/fin73-linex12-live/",
+  "to": "/investments/fin73-linex12/"
+ },
+ {
+  "from": "/investments/fmaglobal-io/",
+  "to": "/investments/fmaglobal/"
+ },
+ {
+  "from": "/brokers/forte-fondeza-app/",
+  "to": "/brokers/forte-fondeza/"
+ },
+ {
+  "from": "/brokers/fortex-capital-com/",
+  "to": "/brokers/fortex-capital/"
+ },
+ {
+  "from": "/brokers/fructuaria-com/",
+  "to": "/brokers/fructuaria/"
+ },
+ {
+  "from": "/brokers/goldberg-cap-com/",
+  "to": "/brokers/goldberg-cap/"
+ },
+ {
+  "from": "/brokers/grandmarkets-com/",
+  "to": "/brokers/grandmarkets/"
+ },
+ {
+  "from": "/investments/hashyra-pro/",
+  "to": "/investments/hashyra/"
+ },
+ {
+  "from": "/brokers/impulsetrade-com/",
+  "to": "/brokers/impulsetrade/"
+ },
+ {
+  "from": "/brokers/invest-trend-space/",
+  "to": "/brokers/invest-trend/"
+ },
+ {
+  "from": "/brokers/inxforex-com/",
+  "to": "/brokers/inxforex/"
+ },
+ {
+  "from": "/investments/itsmart-digital/",
+  "to": "/investments/itsmart/"
+ },
+ {
+  "from": "/brokers/kapitalviresta-biz/",
+  "to": "/brokers/kapitalviresta/"
+ },
+ {
+  "from": "/brokers/margaturtynas-com/",
+  "to": "/brokers/margaturtynas/"
+ },
+ {
+  "from": "/brokers/market24trades-com/",
+  "to": "/brokers/market24trades/"
+ },
+ {
+  "from": "/brokers/mc-prime-com/",
+  "to": "/brokers/mc-prime/"
+ },
+ {
+  "from": "/brokers/metaprimemarket-xyz/",
+  "to": "/brokers/metaprimemarket/"
+ },
+ {
+  "from": "/brokers/noven-trix-com/",
+  "to": "/brokers/noven-trix/"
+ },
+ {
+  "from": "/investments/nox-fund/",
+  "to": "/investments/nox/"
+ },
+ {
+  "from": "/brokers/peaktopcapitals-top/",
+  "to": "/brokers/peaktopcapitals/"
+ },
+ {
+  "from": "/investments/phoinexes-com/",
+  "to": "/investments/phoinexes/"
+ },
+ {
+  "from": "/investments/quorix-best/",
+  "to": "/investments/quorix/"
+ },
+ {
+  "from": "/investments/rigform-me/",
+  "to": "/investments/rigform/"
+ },
+ {
+  "from": "/investments/rwanftfi-com/",
+  "to": "/investments/tg-rwa-infobot/"
+ },
+ {
+  "from": "/brokers/silverwertune-space/",
+  "to": "/brokers/silverwertune/"
+ },
+ {
+  "from": "/brokers/skimyfuture-com/",
+  "to": "/brokers/skimyfuture/"
+ },
+ {
+  "from": "/brokers/soprintsy-com/",
+  "to": "/brokers/soprintsy/"
+ },
+ {
+  "from": "/brokers/stark-investments/",
+  "to": "/brokers/stark/"
+ },
+ {
+  "from": "/brokers/tradingterminalm-com/",
+  "to": "/brokers/tradingterminalm/"
+ },
+ {
+  "from": "/brokers/tradnova-pro/",
+  "to": "/brokers/tradnova/"
+ },
+ {
+  "from": "/brokers/tridyx-com/",
+  "to": "/brokers/tridyx/"
+ },
+ {
+  "from": "/investments/velqora-buzz/",
+  "to": "/investments/velqora/"
+ },
+ {
+  "from": "/brokers/vertexfx-pro/",
+  "to": "/brokers/vertexfx/"
+ },
+ {
+  "from": "/investments/wld-capital-com/",
+  "to": "/investments/wld-capital/"
+ },
+ {
+  "from": "/brokers/xmarketmasters-com/",
+  "to": "/brokers/xmarketmasters/"
+ }
+]

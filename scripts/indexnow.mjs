@@ -22,7 +22,12 @@ if (ALL || urls.length) {
   // Главная и разделы каталога меняются вместе с новыми страницами.
   urls.push(`${SITE}/`, ...[...new Set(fresh.map((c) => c.category))].map((cat) => `${SITE}/${cat}/`));
 }
-if (ALL) urls.push(`${SITE}/how-we-check/`);
+if (ALL) {
+  urls.push(`${SITE}/how-we-check/`);
+  // Старые адреса после смены URL: Яндекс увидит 301 и перенесёт их на новые.
+  const redirects = JSON.parse(await fs.readFile(path.join(ROOT, 'data/redirects.json'), 'utf8').catch(() => '[]'));
+  urls.push(...redirects.map((r) => `${SITE}${r.from}`));
+}
 
 if (!urls.length) {
   console.log('IndexNow: новых страниц нет, ничего не отправляю.');

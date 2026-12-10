@@ -6,6 +6,66 @@
    "at": "2026-12-09",
    "manual": true
   },
+  "48184": {
+   "status": "published",
+   "slug": "pulse-platform",
+   "at": "2026-12-10"
+  },
+  "48220": {
+   "status": "published",
+   "slug": "vcsmarkets",
+   "at": "2026-12-10"
+  },
+  "48233": {
+   "status": "published",
+   "slug": "trustlucidcapital",
+   "at": "2026-12-10"
+  },
+  "48234": {
+   "status": "published",
+   "slug": "vultdexbase",
+   "at": "2026-12-10"
+  },
+  "48259": {
+   "status": "published",
+   "slug": "cryptoenhanced",
+   "at": "2026-12-10"
+  },
+  "48400": {
+   "status": "published",
+   "slug": "skytrendvault",
+   "at": "2026-12-10"
+  },
+  "48432": {
+   "status": "published",
+   "slug": "robo-traders",
+   "at": "2026-12-10"
+  },
+  "48509": {
+   "status": "published",
+   "slug": "apexcorecapitals",
+   "at": "2026-12-10"
+  },
+  "48511": {
+   "status": "published",
+   "slug": "bestoptionwave",
+   "at": "2026-12-10"
+  },
+  "48512": {
+   "status": "published",
+   "slug": "bchainltd",
+   "at": "2026-12-10"
+  },
+  "48514": {
+   "status": "published",
+   "slug": "dest45-evayield",
+   "at": "2026-12-10"
+  },
+  "48516": {
+   "status": "published",
+   "slug": "eliteprofessionaltrade",
+   "at": "2026-12-10"
+  },
   "48553": {
    "status": "published",
    "slug": "inxforex",
@@ -265,6 +325,21 @@
    "slug": "margaturtynas",
    "at": "2026-12-09",
    "manual": true
+  },
+  "49040:prinossidr.com": {
+   "status": "published",
+   "slug": "prinossidr",
+   "at": "2026-12-10"
+  },
+  "48521:linear-assetsholdings.co": {
+   "status": "published",
+   "slug": "linear-assetsholdings",
+   "at": "2026-12-10"
+  },
+  "48515:harvestgain.org": {
+   "status": "published",
+   "slug": "harvestgain",
+   "at": "2026-12-10"
   }
  }
 }

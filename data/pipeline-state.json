@@ -6,6 +6,71 @@
    "at": "2026-12-09",
    "manual": true
   },
+  "47804": {
+   "status": "published",
+   "slug": "fxglory",
+   "at": "2026-12-11"
+  },
+  "47832": {
+   "status": "published",
+   "slug": "vestorpremier",
+   "at": "2026-12-11"
+  },
+  "47915": {
+   "status": "published",
+   "slug": "olqureno",
+   "at": "2026-12-11"
+  },
+  "47922": {
+   "status": "published",
+   "slug": "kylexbitinvstmentos",
+   "at": "2026-12-11"
+  },
+  "47936": {
+   "status": "published",
+   "slug": "belmontwealthstone",
+   "at": "2026-12-11"
+  },
+  "47945": {
+   "status": "published",
+   "slug": "nvpinvest",
+   "at": "2026-12-11"
+  },
+  "47958": {
+   "status": "published",
+   "slug": "equifyn",
+   "at": "2026-12-11"
+  },
+  "47996": {
+   "status": "published",
+   "slug": "alphabridx",
+   "at": "2026-12-11"
+  },
+  "48011": {
+   "status": "published",
+   "slug": "kryloapexium",
+   "at": "2026-12-11"
+  },
+  "48046": {
+   "status": "published",
+   "slug": "nolimitmarkets",
+   "at": "2026-12-11"
+  },
+  "48070": {
+   "status": "published",
+   "slug": "crypto-invest",
+   "at": "2026-12-11"
+  },
+  "48122": {
+   "status": "published",
+   "slug": "bullentis",
+   "at": "2026-12-11"
+  },
+  "48169": {
+   "status": "published",
+   "slug": "ascensionven",
+   "at": "2026-12-11"
+  },
   "48184": {
    "status": "published",
    "slug": "pulse-platform",
@@ -308,6 +373,11 @@
    "slug": "wld-capital",
    "at": "2026-12-09"
   },
+  "49843": {
+   "status": "published",
+   "slug": "tasenox",
+   "at": "2026-12-11"
+  },
   "manual:aequitaxes.com": {
    "status": "published",
    "slug": "aequitaxes",
@@ -340,6 +410,11 @@
    "status": "published",
    "slug": "harvestgain",
    "at": "2026-12-10"
+  },
+  "47809:sparkbroker.net": {
+   "status": "published",
+   "slug": "sparkbroker",
+   "at": "2026-12-11"
   }
  }
 }

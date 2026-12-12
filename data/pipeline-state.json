@@ -6,6 +6,66 @@
    "at": "2026-12-09",
    "manual": true
   },
+  "47283": {
+   "status": "published",
+   "slug": "cryptoinvestcore",
+   "at": "2026-12-12"
+  },
+  "47286": {
+   "status": "published",
+   "slug": "lumitrixglobal",
+   "at": "2026-12-12"
+  },
+  "47301": {
+   "status": "published",
+   "slug": "tradeforgepro",
+   "at": "2026-12-12"
+  },
+  "47368": {
+   "status": "published",
+   "slug": "mepstrade",
+   "at": "2026-12-12"
+  },
+  "47509": {
+   "status": "published",
+   "slug": "igalgo",
+   "at": "2026-12-12"
+  },
+  "47536": {
+   "status": "published",
+   "slug": "pasopay",
+   "at": "2026-12-12"
+  },
+  "47580": {
+   "status": "published",
+   "slug": "wealthlaneinvestment",
+   "at": "2026-12-12"
+  },
+  "47613": {
+   "status": "published",
+   "slug": "svktraderpro",
+   "at": "2026-12-12"
+  },
+  "47615": {
+   "status": "published",
+   "slug": "sterlingmarkets",
+   "at": "2026-12-12"
+  },
+  "47617": {
+   "status": "published",
+   "slug": "marketsecuritiesllc",
+   "at": "2026-12-12"
+  },
+  "47674": {
+   "status": "published",
+   "slug": "btc-flash",
+   "at": "2026-12-12"
+  },
+  "47769": {
+   "status": "published",
+   "slug": "fundednext",
+   "at": "2026-12-12"
+  },
   "47804": {
    "status": "published",
    "slug": "fxglory",
@@ -415,6 +475,21 @@
    "status": "published",
    "slug": "sparkbroker",
    "at": "2026-12-11"
+  },
+  "47469:elitewealthholdingsltd.com": {
+   "status": "published",
+   "slug": "elitewealthholdingsltd",
+   "at": "2026-12-12"
+  },
+  "47454:vellmontholdings.com": {
+   "status": "published",
+   "slug": "vellmontholdings",
+   "at": "2026-12-12"
+  },
+  "47434:fotera-capital.com": {
+   "status": "published",
+   "slug": "fotera-capital",
+   "at": "2026-12-12"
   }
  }
 }

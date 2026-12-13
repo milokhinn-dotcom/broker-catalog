@@ -6,6 +6,51 @@
    "at": "2026-12-09",
    "manual": true
   },
+  "46913": {
+   "status": "published",
+   "slug": "marsgateorbitinc",
+   "at": "2026-12-13"
+  },
+  "46931": {
+   "status": "published",
+   "slug": "oloidx",
+   "at": "2026-12-13"
+  },
+  "47050": {
+   "status": "published",
+   "slug": "apexdigitalglobalinc",
+   "at": "2026-12-13"
+  },
+  "47144": {
+   "status": "published",
+   "slug": "luckybitcapital",
+   "at": "2026-12-13"
+  },
+  "47152": {
+   "status": "published",
+   "slug": "clients-desk",
+   "at": "2026-12-13"
+  },
+  "47174": {
+   "status": "published",
+   "slug": "pairbots",
+   "at": "2026-12-13"
+  },
+  "47225": {
+   "status": "published",
+   "slug": "globalgreeninvestments",
+   "at": "2026-12-13"
+  },
+  "47226": {
+   "status": "published",
+   "slug": "tdinglitx",
+   "at": "2026-12-13"
+  },
+  "47272": {
+   "status": "published",
+   "slug": "ledgerxpro",
+   "at": "2026-12-13"
+  },
   "47283": {
    "status": "published",
    "slug": "cryptoinvestcore",
@@ -338,6 +383,11 @@
    "slug": "arabshell",
    "at": "2026-12-09"
   },
+  "49180": {
+   "status": "published",
+   "slug": "fantomfinanceltd",
+   "at": "2026-12-13"
+  },
   "49194": {
    "status": "published",
    "slug": "hashyra",
@@ -397,6 +447,21 @@
    "status": "published",
    "slug": "centurex-it",
    "at": "2026-12-09"
+  },
+  "49646": {
+   "status": "published",
+   "slug": "aurecrin",
+   "at": "2026-12-13"
+  },
+  "49667": {
+   "status": "published",
+   "slug": "digitalbittrading",
+   "at": "2026-12-13"
+  },
+  "49674": {
+   "status": "published",
+   "slug": "nudetfx",
+   "at": "2026-12-13"
   },
   "49690": {
    "status": "published",
@@ -490,6 +555,16 @@
    "status": "published",
    "slug": "fotera-capital",
    "at": "2026-12-12"
+  },
+  "47107:blockfort.online": {
+   "status": "published",
+   "slug": "blockfort",
+   "at": "2026-12-13"
+  },
+  "47026:meridianbrightgate.live": {
+   "status": "published",
+   "slug": "meridianbrightgate",
+   "at": "2026-12-13"
   }
  }
 }

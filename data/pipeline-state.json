@@ -6,6 +6,51 @@
    "at": "2026-12-09",
    "manual": true
   },
+  "46297": {
+   "status": "published",
+   "slug": "geldermans",
+   "at": "2026-12-14"
+  },
+  "46406": {
+   "status": "published",
+   "slug": "aglfxploria",
+   "at": "2026-12-14"
+  },
+  "46490": {
+   "status": "published",
+   "slug": "invest-trade",
+   "at": "2026-12-14"
+  },
+  "46555": {
+   "status": "published",
+   "slug": "srexterprime",
+   "at": "2026-12-14"
+  },
+  "46621": {
+   "status": "published",
+   "slug": "coreprimemarkets",
+   "at": "2026-12-14"
+  },
+  "46744": {
+   "status": "published",
+   "slug": "eliteprofessionaltrade-co",
+   "at": "2026-12-14"
+  },
+  "46824": {
+   "status": "published",
+   "slug": "innovationsanalysis",
+   "at": "2026-12-14"
+  },
+  "46842": {
+   "status": "published",
+   "slug": "taskbirds",
+   "at": "2026-12-14"
+  },
+  "46855": {
+   "status": "published",
+   "slug": "vfcompany",
+   "at": "2026-12-14"
+  },
   "46913": {
    "status": "published",
    "slug": "marsgateorbitinc",
@@ -565,6 +610,36 @@
    "status": "published",
    "slug": "meridianbrightgate",
    "at": "2026-12-13"
+  },
+  "46591:xylotrade.online": {
+   "status": "published",
+   "slug": "xylotrade",
+   "at": "2026-12-14"
+  },
+  "46591:xylotrade.uk": {
+   "status": "published",
+   "slug": "xylotrade-uk",
+   "at": "2026-12-14"
+  },
+  "46468:bitbridges.ltd": {
+   "status": "published",
+   "slug": "bitbridges",
+   "at": "2026-12-14"
+  },
+  "46440:dynexo.ltd": {
+   "status": "published",
+   "slug": "dynexo",
+   "at": "2026-12-14"
+  },
+  "46392:nordic-solar.tech": {
+   "status": "published",
+   "slug": "nordic-solar",
+   "at": "2026-12-14"
+  },
+  "46392:norhybrid.tech": {
+   "status": "published",
+   "slug": "norhybrid",
+   "at": "2026-12-14"
   }
  }
 }

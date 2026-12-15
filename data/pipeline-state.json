@@ -6,6 +6,56 @@
    "at": "2026-12-09",
    "manual": true
   },
+  "45753": {
+   "status": "published",
+   "slug": "makecapital",
+   "at": "2026-12-15"
+  },
+  "45811": {
+   "status": "published",
+   "slug": "polygate",
+   "at": "2026-12-15"
+  },
+  "45865": {
+   "status": "published",
+   "slug": "safevault",
+   "at": "2026-12-15"
+  },
+  "45921": {
+   "status": "published",
+   "slug": "bitbridges-online",
+   "at": "2026-12-15"
+  },
+  "46065": {
+   "status": "published",
+   "slug": "elevatesphere",
+   "at": "2026-12-15"
+  },
+  "46083": {
+   "status": "published",
+   "slug": "binodex",
+   "at": "2026-12-15"
+  },
+  "46169": {
+   "status": "published",
+   "slug": "equilgrow",
+   "at": "2026-12-15"
+  },
+  "46172": {
+   "status": "published",
+   "slug": "quenex",
+   "at": "2026-12-15"
+  },
+  "46256": {
+   "status": "published",
+   "slug": "inter-forex",
+   "at": "2026-12-15"
+  },
+  "46274": {
+   "status": "published",
+   "slug": "comfortrade",
+   "at": "2026-12-15"
+  },
   "46297": {
    "status": "published",
    "slug": "geldermans",
@@ -548,6 +598,11 @@
    "slug": "tasenox",
    "at": "2026-12-11"
   },
+  "49938": {
+   "status": "published",
+   "slug": "xtralite",
+   "at": "2026-12-15"
+  },
   "manual:aequitaxes.com": {
    "status": "published",
    "slug": "aequitaxes",
@@ -640,6 +695,26 @@
    "status": "published",
    "slug": "norhybrid",
    "at": "2026-12-14"
+  },
+  "46070:orion-edge.live": {
+   "status": "published",
+   "slug": "orion-edge",
+   "at": "2026-12-15"
+  },
+  "45792:dexnumis.com": {
+   "status": "published",
+   "slug": "dexnumis",
+   "at": "2026-12-15"
+  },
+  "45792:dex-numis.com": {
+   "status": "published",
+   "slug": "dex-numis",
+   "at": "2026-12-15"
+  },
+  "45792:octa-finance.com": {
+   "status": "published",
+   "slug": "octa-finance",
+   "at": "2026-12-15"
   }
  }
 }

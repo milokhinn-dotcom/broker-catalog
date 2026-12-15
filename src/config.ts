@@ -27,6 +27,11 @@ export const YANDEX = {
   webmasterVerification: import.meta.env.PUBLIC_YANDEX_VERIFICATION || '',
 };
 
+// Подтверждение прав в Google Search Console.
+export const GOOGLE = {
+  siteVerification: import.meta.env.PUBLIC_GOOGLE_VERIFICATION || '4BKN2LpsqrlNzRrfojQtY9AqxwC0MjdTUhUJQM7PiGA',
+};
+
 export const CATEGORIES = [
   { slug: 'brokers', title: 'Брокеры', single: 'брокер', intro: 'Форекс- и CFD-брокеры, торговые платформы.' },
   { slug: 'investments', title: 'Инвестпроекты', single: 'инвестпроект', intro: 'Проекты, обещающие доход от вложений.' },

@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { SITE, YANDEX, CATEGORIES } from '../config';
+import { SITE, YANDEX, GOOGLE, CATEGORIES } from '../config';
 import LeadPopup from '../components/LeadPopup.astro';
 import Icon from '../components/Icon.astro';
 
@@ -52,6 +52,7 @@ const ld: object[] = [
     <meta name="author" content={SITE.name} />
     <meta name="publisher" content={SITE.name} />
     {YANDEX.webmasterVerification && <meta name="yandex-verification" content={YANDEX.webmasterVerification} />}
+    {GOOGLE.siteVerification && <meta name="google-site-verification" content={GOOGLE.siteVerification} />}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />

@@ -6,6 +6,76 @@
    "at": "2026-12-09",
    "manual": true
   },
+  "45076": {
+   "status": "published",
+   "slug": "quantrexfirm",
+   "at": "2026-12-16"
+  },
+  "45105": {
+   "status": "published",
+   "slug": "adm-international",
+   "at": "2026-12-16"
+  },
+  "45121": {
+   "status": "published",
+   "slug": "numkts",
+   "at": "2026-12-16"
+  },
+  "45140": {
+   "status": "published",
+   "slug": "dmxbit",
+   "at": "2026-12-16"
+  },
+  "45164": {
+   "status": "published",
+   "slug": "remaxlimited",
+   "at": "2026-12-16"
+  },
+  "45182": {
+   "status": "published",
+   "slug": "trustedpairs",
+   "at": "2026-12-16"
+  },
+  "45259": {
+   "status": "published",
+   "slug": "teslaprimeedge",
+   "at": "2026-12-16"
+  },
+  "45398": {
+   "status": "published",
+   "slug": "cortexinvest",
+   "at": "2026-12-16"
+  },
+  "45480": {
+   "status": "published",
+   "slug": "skyriss",
+   "at": "2026-12-16"
+  },
+  "45543": {
+   "status": "published",
+   "slug": "growthsync",
+   "at": "2026-12-16"
+  },
+  "45618": {
+   "status": "published",
+   "slug": "cyber-bot",
+   "at": "2026-12-16"
+  },
+  "45655": {
+   "status": "published",
+   "slug": "intbroker",
+   "at": "2026-12-16"
+  },
+  "45663": {
+   "status": "published",
+   "slug": "pfxglobal",
+   "at": "2026-12-16"
+  },
+  "45677": {
+   "status": "published",
+   "slug": "zorafx",
+   "at": "2026-12-16"
+  },
   "45753": {
    "status": "published",
    "slug": "makecapital",
@@ -602,6 +672,11 @@
    "status": "published",
    "slug": "xtralite",
    "at": "2026-12-15"
+  },
+  "49989": {
+   "status": "published",
+   "slug": "volcora",
+   "at": "2026-12-16"
   },
   "manual:aequitaxes.com": {
    "status": "published",

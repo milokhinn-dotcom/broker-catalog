@@ -6,6 +6,71 @@
    "at": "2026-12-09",
    "manual": true
   },
+  "44626": {
+   "status": "published",
+   "slug": "plenum-investments",
+   "at": "2026-12-17"
+  },
+  "44634": {
+   "status": "published",
+   "slug": "atrium-finance",
+   "at": "2026-12-17"
+  },
+  "44636": {
+   "status": "published",
+   "slug": "bscbroker24",
+   "at": "2026-12-17"
+  },
+  "44673": {
+   "status": "published",
+   "slug": "fxoptionexchange",
+   "at": "2026-12-17"
+  },
+  "44834": {
+   "status": "published",
+   "slug": "mentorstrades",
+   "at": "2026-12-17"
+  },
+  "44898": {
+   "status": "published",
+   "slug": "exon-trix",
+   "at": "2026-12-17"
+  },
+  "44906": {
+   "status": "published",
+   "slug": "garlpy",
+   "at": "2026-12-17"
+  },
+  "44924": {
+   "status": "published",
+   "slug": "azowin",
+   "at": "2026-12-17"
+  },
+  "44931": {
+   "status": "published",
+   "slug": "goldify",
+   "at": "2026-12-17"
+  },
+  "44960": {
+   "status": "published",
+   "slug": "lys-group",
+   "at": "2026-12-17"
+  },
+  "44994": {
+   "status": "published",
+   "slug": "metroelite",
+   "at": "2026-12-17"
+  },
+  "45041": {
+   "status": "published",
+   "slug": "auracapitalvest",
+   "at": "2026-12-17"
+  },
+  "45063": {
+   "status": "published",
+   "slug": "binaryoptiontrade",
+   "at": "2026-12-17"
+  },
   "45076": {
    "status": "published",
    "slug": "quantrexfirm",
@@ -608,6 +673,11 @@
    "slug": "tg-rwa-infobot",
    "at": "2026-12-09"
   },
+  "49539": {
+   "status": "published",
+   "slug": "armadacommunity",
+   "at": "2026-12-17"
+  },
   "49547": {
    "status": "published",
    "slug": "centurex-it",
@@ -790,6 +860,11 @@
    "status": "published",
    "slug": "octa-finance",
    "at": "2026-12-15"
+  },
+  "44665:ecn-open.com": {
+   "status": "published",
+   "slug": "ecn-open",
+   "at": "2026-12-17"
   }
  }
 }

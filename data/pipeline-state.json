@@ -6,6 +6,51 @@
    "at": "2026-12-09",
    "manual": true
   },
+  "44361": {
+   "status": "published",
+   "slug": "catapult",
+   "at": "2026-12-18"
+  },
+  "44362": {
+   "status": "published",
+   "slug": "flagshiplimited",
+   "at": "2026-12-18"
+  },
+  "44386": {
+   "status": "published",
+   "slug": "seaglobalfx",
+   "at": "2026-12-18"
+  },
+  "44396": {
+   "status": "published",
+   "slug": "fixvesta",
+   "at": "2026-12-18"
+  },
+  "44463": {
+   "status": "published",
+   "slug": "moonpoint",
+   "at": "2026-12-18"
+  },
+  "44482": {
+   "status": "published",
+   "slug": "rlandpart",
+   "at": "2026-12-18"
+  },
+  "44538": {
+   "status": "published",
+   "slug": "abitech",
+   "at": "2026-12-18"
+  },
+  "44594": {
+   "status": "published",
+   "slug": "primetitanmarket",
+   "at": "2026-12-18"
+  },
+  "44598": {
+   "status": "published",
+   "slug": "global-trading",
+   "at": "2026-12-18"
+  },
   "44626": {
    "status": "published",
    "slug": "plenum-investments",
@@ -748,6 +793,11 @@
    "slug": "volcora",
    "at": "2026-12-16"
   },
+  "50057": {
+   "status": "published",
+   "slug": "aprobitcapitals",
+   "at": "2026-12-18"
+  },
   "manual:aequitaxes.com": {
    "status": "published",
    "slug": "aequitaxes",
@@ -865,6 +915,31 @@
    "status": "published",
    "slug": "ecn-open",
    "at": "2026-12-17"
+  },
+  "44608:ssessoomm.com": {
+   "status": "published",
+   "slug": "ssessoomm",
+   "at": "2026-12-18"
+  },
+  "44325:lumenx.su": {
+   "status": "published",
+   "slug": "lumenx",
+   "at": "2026-12-18"
+  },
+  "44325:lumenx34.com": {
+   "status": "published",
+   "slug": "lumenx34",
+   "at": "2026-12-18"
+  },
+  "44325:lumenx38.com": {
+   "status": "published",
+   "slug": "lumenx38",
+   "at": "2026-12-18"
+  },
+  "44325:lumecwa.com": {
+   "status": "published",
+   "slug": "lumecwa",
+   "at": "2026-12-18"
   }
  }
 }

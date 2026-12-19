@@ -6,6 +6,66 @@
    "at": "2026-12-09",
    "manual": true
   },
+  "43983": {
+   "status": "published",
+   "slug": "dineromarkets",
+   "at": "2026-12-19"
+  },
+  "44104": {
+   "status": "published",
+   "slug": "lantorix",
+   "at": "2026-12-19"
+  },
+  "44134": {
+   "status": "published",
+   "slug": "web3coin",
+   "at": "2026-12-19"
+  },
+  "44145": {
+   "status": "published",
+   "slug": "nirise",
+   "at": "2026-12-19"
+  },
+  "44177": {
+   "status": "published",
+   "slug": "hedger",
+   "at": "2026-12-19"
+  },
+  "44181": {
+   "status": "published",
+   "slug": "quantaracapital",
+   "at": "2026-12-19"
+  },
+  "44198": {
+   "status": "published",
+   "slug": "uniongreenpower",
+   "at": "2026-12-19"
+  },
+  "44251": {
+   "status": "published",
+   "slug": "bitevolut",
+   "at": "2026-12-19"
+  },
+  "44287": {
+   "status": "published",
+   "slug": "alphasynctrade",
+   "at": "2026-12-19"
+  },
+  "44293": {
+   "status": "published",
+   "slug": "fivetecglobalcapital",
+   "at": "2026-12-19"
+  },
+  "44304": {
+   "status": "published",
+   "slug": "sberkassa",
+   "at": "2026-12-19"
+  },
+  "44307": {
+   "status": "published",
+   "slug": "urbanwealthearnings",
+   "at": "2026-12-19"
+  },
   "44361": {
    "status": "published",
    "slug": "catapult",
@@ -940,6 +1000,21 @@
    "status": "published",
    "slug": "lumecwa",
    "at": "2026-12-18"
+  },
+  "44325:lumexkko.com": {
+   "status": "published",
+   "slug": "lumexkko",
+   "at": "2026-12-19"
+  },
+  "44026:goa-satta.info": {
+   "status": "published",
+   "slug": "goa-satta",
+   "at": "2026-12-19"
+  },
+  "44026:goasatta.net": {
+   "status": "published",
+   "slug": "goasatta",
+   "at": "2026-12-19"
   }
  }
 }

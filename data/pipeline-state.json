@@ -6,10 +6,35 @@
    "at": "2026-12-09",
    "manual": true
   },
+  "43883": {
+   "status": "published",
+   "slug": "royalhook",
+   "at": "2026-12-20"
+  },
+  "43904": {
+   "status": "published",
+   "slug": "gpbinvfnncl",
+   "at": "2026-12-20"
+  },
+  "43926": {
+   "status": "published",
+   "slug": "invexor",
+   "at": "2026-12-20"
+  },
+  "43932": {
+   "status": "published",
+   "slug": "dmpgroups",
+   "at": "2026-12-20"
+  },
   "43983": {
    "status": "published",
    "slug": "dineromarkets",
    "at": "2026-12-19"
+  },
+  "44016": {
+   "status": "published",
+   "slug": "tradexpromax",
+   "at": "2026-12-20"
   },
   "44104": {
    "status": "published",
@@ -1015,6 +1040,64 @@
    "status": "published",
    "slug": "goasatta",
    "at": "2026-12-19"
+  },
+  "44026:remnartech.com": {
+   "status": "published",
+   "slug": "remnartech",
+   "at": "2026-12-20"
+  },
+  "44026:remnar-tech.online": {
+   "status": "rejected",
+   "attempts": 1,
+   "problems": [
+    "сайт не из фактов: remnartech.com"
+   ],
+   "at": "2026-12-20"
+  },
+  "44026:kymiatouch.net": {
+   "status": "published",
+   "slug": "kymiatouch",
+   "at": "2026-12-20"
+  },
+  "44026:tazeezco.com": {
+   "status": "published",
+   "slug": "tazeezco",
+   "at": "2026-12-20"
+  },
+  "44026:tazeez-co.biz": {
+   "status": "published",
+   "slug": "tazeez-co",
+   "at": "2026-12-20"
+  },
+  "44026:somunyc.com": {
+   "status": "published",
+   "slug": "somunyc",
+   "at": "2026-12-20"
+  },
+  "44026:somu-nyc.info": {
+   "status": "published",
+   "slug": "somu-nyc",
+   "at": "2026-12-20"
+  },
+  "44026:firyaleom.com": {
+   "status": "published",
+   "slug": "firyaleom",
+   "at": "2026-12-20"
+  },
+  "44026:firya-leom.vip": {
+   "status": "published",
+   "slug": "firya-leom",
+   "at": "2026-12-20"
+  },
+  "44026:oneitwoh.me": {
+   "status": "published",
+   "slug": "oneitwoh",
+   "at": "2026-12-20"
+  },
+  "44026:oneit-woh.link": {
+   "status": "published",
+   "slug": "oneit-woh",
+   "at": "2026-12-20"
   }
  }
 }

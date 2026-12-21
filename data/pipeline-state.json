@@ -6,6 +6,66 @@
    "at": "2026-12-09",
    "manual": true
   },
+  "43407": {
+   "status": "published",
+   "slug": "quantumasset",
+   "at": "2026-12-21"
+  },
+  "43420": {
+   "status": "published",
+   "slug": "cryptoproinvest",
+   "at": "2026-12-21"
+  },
+  "43429": {
+   "status": "published",
+   "slug": "crownatlasbridge",
+   "at": "2026-12-21"
+  },
+  "43443": {
+   "status": "published",
+   "slug": "fidelityatlasb",
+   "at": "2026-12-21"
+  },
+  "43446": {
+   "status": "published",
+   "slug": "elaxtradesx",
+   "at": "2026-12-21"
+  },
+  "43479": {
+   "status": "published",
+   "slug": "itg-futures",
+   "at": "2026-12-21"
+  },
+  "43491": {
+   "status": "published",
+   "slug": "nexustrade-company",
+   "at": "2026-12-21"
+  },
+  "43647": {
+   "status": "published",
+   "slug": "exodusbrk",
+   "at": "2026-12-21"
+  },
+  "43730": {
+   "status": "published",
+   "slug": "mc-prime-cx",
+   "at": "2026-12-21"
+  },
+  "43746": {
+   "status": "published",
+   "slug": "lagan-bondspire",
+   "at": "2026-12-21"
+  },
+  "43764": {
+   "status": "published",
+   "slug": "falcondaytrade",
+   "at": "2026-12-21"
+  },
+  "43805": {
+   "status": "published",
+   "slug": "clm-veor",
+   "at": "2026-12-21"
+  },
   "43883": {
    "status": "published",
    "slug": "royalhook",
@@ -773,6 +833,11 @@
    "slug": "bullerytrade",
    "at": "2026-12-09"
   },
+  "49370": {
+   "status": "published",
+   "slug": "zorvantfinance",
+   "at": "2026-12-21"
+  },
   "49394": {
    "status": "published",
    "slug": "velqora",
@@ -848,6 +913,11 @@
    "slug": "soprintsy",
    "at": "2026-12-09"
   },
+  "49796": {
+   "status": "published",
+   "slug": "exsssmarketpip",
+   "at": "2026-12-21"
+  },
   "49798": {
    "status": "published",
    "slug": "nox",
@@ -872,6 +942,11 @@
    "status": "published",
    "slug": "xtralite",
    "at": "2026-12-15"
+  },
+  "49962": {
+   "status": "published",
+   "slug": "app-bitfiscaledge",
+   "at": "2026-12-21"
   },
   "49989": {
    "status": "published",
@@ -1048,11 +1123,11 @@
   },
   "44026:remnar-tech.online": {
    "status": "rejected",
-   "attempts": 1,
+   "attempts": 2,
    "problems": [
     "сайт не из фактов: remnartech.com"
    ],
-   "at": "2026-12-20"
+   "at": "2026-12-21"
   },
   "44026:kymiatouch.net": {
    "status": "published",

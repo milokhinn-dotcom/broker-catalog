@@ -6,6 +6,66 @@
    "at": "2026-12-09",
    "manual": true
   },
+  "43022": {
+   "status": "published",
+   "slug": "xxprofitsource",
+   "at": "2026-12-22"
+  },
+  "43026": {
+   "status": "published",
+   "slug": "winvest",
+   "at": "2026-12-22"
+  },
+  "43053": {
+   "status": "published",
+   "slug": "mainstreamcap",
+   "at": "2026-12-22"
+  },
+  "43073": {
+   "status": "published",
+   "slug": "aiforex24",
+   "at": "2026-12-22"
+  },
+  "43087": {
+   "status": "published",
+   "slug": "minevini",
+   "at": "2026-12-22"
+  },
+  "43096": {
+   "status": "published",
+   "slug": "royaltrustedtrading",
+   "at": "2026-12-22"
+  },
+  "43103": {
+   "status": "published",
+   "slug": "octafxmt5",
+   "at": "2026-12-22"
+  },
+  "43128": {
+   "status": "published",
+   "slug": "fitradelink",
+   "at": "2026-12-22"
+  },
+  "43185": {
+   "status": "published",
+   "slug": "minorohash",
+   "at": "2026-12-22"
+  },
+  "43211": {
+   "status": "published",
+   "slug": "smartaitraders",
+   "at": "2026-12-22"
+  },
+  "43354": {
+   "status": "published",
+   "slug": "token-platform",
+   "at": "2026-12-22"
+  },
+  "43404": {
+   "status": "published",
+   "slug": "xtp-solution",
+   "at": "2026-12-22"
+  },
   "43407": {
    "status": "published",
    "slug": "quantumasset",
@@ -540,6 +600,11 @@
    "status": "published",
    "slug": "vestorpremier",
    "at": "2026-12-11"
+  },
+  "47872": {
+   "status": "published",
+   "slug": "capalphaforgex",
+   "at": "2026-12-22"
   },
   "47915": {
    "status": "published",
@@ -1123,11 +1188,11 @@
   },
   "44026:remnar-tech.online": {
    "status": "rejected",
-   "attempts": 2,
+   "attempts": 3,
    "problems": [
     "сайт не из фактов: remnartech.com"
    ],
-   "at": "2026-12-21"
+   "at": "2026-12-22"
   },
   "44026:kymiatouch.net": {
    "status": "published",
@@ -1173,6 +1238,16 @@
    "status": "published",
    "slug": "oneit-woh",
    "at": "2026-12-20"
+  },
+  "43249:criptrix.com": {
+   "status": "published",
+   "slug": "criptrix",
+   "at": "2026-12-22"
+  },
+  "43067:vertexprocapital.com": {
+   "status": "published",
+   "slug": "vertexprocapital",
+   "at": "2026-12-22"
   }
  }
 }

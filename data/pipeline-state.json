@@ -1023,6 +1023,11 @@
    "slug": "aprobitcapitals",
    "at": "2026-12-18"
   },
+  "50208": {
+   "status": "published",
+   "slug": "veltrivongroup",
+   "at": "2026-12-23"
+  },
   "manual:aequitaxes.com": {
    "status": "published",
    "slug": "aequitaxes",
@@ -1188,11 +1193,11 @@
   },
   "44026:remnar-tech.online": {
    "status": "rejected",
-   "attempts": 3,
+   "attempts": 4,
    "problems": [
     "сайт не из фактов: remnartech.com"
    ],
-   "at": "2026-12-22"
+   "at": "2026-12-23"
   },
   "44026:kymiatouch.net": {
    "status": "published",
@@ -1248,6 +1253,76 @@
    "status": "published",
    "slug": "vertexprocapital",
    "at": "2026-12-22"
+  },
+  "43019:daimadila.com": {
+   "status": "published",
+   "slug": "daimadila",
+   "at": "2026-12-23"
+  },
+  "43019:tiffin-tin.me": {
+   "status": "published",
+   "slug": "tiffin-tin",
+   "at": "2026-12-23"
+  },
+  "43019:tiffintin.org": {
+   "status": "published",
+   "slug": "tiffintin",
+   "at": "2026-12-23"
+  },
+  "43019:torre-myg.click": {
+   "status": "published",
+   "slug": "torre-myg",
+   "at": "2026-12-23"
+  },
+  "43019:torremyg.net": {
+   "status": "published",
+   "slug": "torremyg",
+   "at": "2026-12-23"
+  },
+  "42986:amaxloyalty.co": {
+   "status": "published",
+   "slug": "amaxloyalty",
+   "at": "2026-12-23"
+  },
+  "42986:amax-loyalty.pro": {
+   "status": "published",
+   "slug": "amax-loyalty",
+   "at": "2026-12-23"
+  },
+  "42986:topinmena.com": {
+   "status": "published",
+   "slug": "topinmena",
+   "at": "2026-12-23"
+  },
+  "42986:acesoedge.com": {
+   "status": "published",
+   "slug": "acesoedge",
+   "at": "2026-12-23"
+  },
+  "42986:ace-soedge.info": {
+   "status": "published",
+   "slug": "ace-soedge",
+   "at": "2026-12-23"
+  },
+  "42986:annuitao.com": {
+   "status": "published",
+   "slug": "annuitao",
+   "at": "2026-12-23"
+  },
+  "42986:annui-tao.pro": {
+   "status": "published",
+   "slug": "annui-tao",
+   "at": "2026-12-23"
+  },
+  "42986:lavochem.com": {
+   "status": "published",
+   "slug": "lavochem",
+   "at": "2026-12-23"
+  },
+  "42986:lavoc-hem.click": {
+   "status": "published",
+   "slug": "lavoc-hem",
+   "at": "2026-12-23"
   }
  }
 }

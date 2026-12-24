@@ -1398,6 +1398,12 @@
    "status": "published",
    "slug": "solgenlife",
    "at": "2026-12-24"
+  },
+  "43746:lagan-bondspire.com": {
+   "status": "published",
+   "slug": "lagan-bondspire",
+   "at": "2026-12-24",
+   "manual": true
   }
  }
 }

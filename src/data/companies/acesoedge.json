@@ -3,7 +3,8 @@
   "category": "brokers",
   "name": "Acesoedge",
   "domains": [
-    "acesoedge.com"
+    "acesoedge.com",
+    "ace-soedge.info"
   ],
   "status": "cbr_warning",
   "checkedAt": "2026-12-23",
@@ -43,6 +44,18 @@
     },
     {
       "label": "Сайт acesoedge.com на 23 декабря 2026",
+      "value": "сайт недоступен"
+    },
+    {
+      "label": "Домен ace-soedge.info зарегистрирован",
+      "value": "26 января 2026 (11 мес. назад)",
+      "source": {
+        "title": "RDAP",
+        "url": "https://rdap.identitydigital.services/rdap/domain/ace-soedge.info"
+      }
+    },
+    {
+      "label": "Сайт ace-soedge.info на 23 декабря 2026",
       "value": "сайт недоступен"
     }
   ],

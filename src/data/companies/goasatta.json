@@ -3,7 +3,8 @@
   "category": "brokers",
   "name": "Goasatta",
   "domains": [
-    "goasatta.net"
+    "goasatta.net",
+    "goa-satta.info"
   ],
   "status": "cbr_warning",
   "checkedAt": "2026-12-19",
@@ -43,6 +44,18 @@
     },
     {
       "label": "Сайт goasatta.net на 19 декабря 2026",
+      "value": "сайт недоступен"
+    },
+    {
+      "label": "Домен goa-satta.info зарегистрирован",
+      "value": "17 марта 2026 (9 мес. назад)",
+      "source": {
+        "title": "RDAP",
+        "url": "https://rdap.identitydigital.services/rdap/domain/goa-satta.info"
+      }
+    },
+    {
+      "label": "Сайт goa-satta.info на 19 декабря 2026",
       "value": "сайт недоступен"
     }
   ],

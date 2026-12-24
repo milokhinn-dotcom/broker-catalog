@@ -3,7 +3,8 @@
   "category": "brokers",
   "name": "MC-PRIME.COM",
   "domains": [
-    "mc-prime.com"
+    "mc-prime.com",
+    "mc-prime.cx"
   ],
   "status": "cbr_warning",
   "checkedAt": "2026-12-09",
@@ -44,6 +45,26 @@
     {
       "label": "Сайт mc-prime.com на 9 декабря 2026",
       "value": "сайт доступен"
+    },
+    {
+      "label": "Запись Банка России о mc-prime.cx",
+      "value": "Внесена 10 апреля 2026",
+      "source": {
+        "title": "cbr.ru",
+        "url": "https://www.cbr.ru/inside/warning-list/detail/?id=43730"
+      }
+    },
+    {
+      "label": "Домен mc-prime.cx зарегистрирован",
+      "value": "29 марта 2026 (9 мес. назад)",
+      "source": {
+        "title": "RDAP",
+        "url": "https://rdap.nic.cx/domain/mc-prime.cx"
+      }
+    },
+    {
+      "label": "Сайт mc-prime.cx на 21 декабря 2026",
+      "value": "сайт недоступен"
     }
   ],
   "sections": [

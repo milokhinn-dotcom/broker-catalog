@@ -3,7 +3,8 @@
   "category": "brokers",
   "name": "Elite Professional Trade",
   "domains": [
-    "eliteprofessionaltrade.com"
+    "eliteprofessionaltrade.com",
+    "eliteprofessionaltrade.co"
   ],
   "status": "cbr_warning",
   "checkedAt": "2026-12-10",
@@ -44,6 +45,18 @@
     {
       "label": "Сайт eliteprofessionaltrade.com на 10 декабря 2026",
       "value": "сайт доступен"
+    },
+    {
+      "label": "Запись Банка России о eliteprofessionaltrade.co",
+      "value": "Внесена 7 августа 2026",
+      "source": {
+        "title": "cbr.ru",
+        "url": "https://www.cbr.ru/inside/warning-list/detail/?id=46744"
+      }
+    },
+    {
+      "label": "Сайт eliteprofessionaltrade.co на 14 декабря 2026",
+      "value": "сайт недоступен"
     }
   ],
   "sections": [

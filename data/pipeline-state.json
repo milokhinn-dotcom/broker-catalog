@@ -1404,6 +1404,12 @@
    "slug": "lagan-bondspire",
    "at": "2026-12-24",
    "manual": true
+  },
+  "43407:quantumasset.cloud": {
+   "status": "published",
+   "slug": "quantumasset",
+   "at": "2026-12-24",
+   "manual": true
   }
  }
 }

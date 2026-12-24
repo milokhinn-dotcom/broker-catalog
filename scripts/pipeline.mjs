@@ -17,7 +17,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { runChecks, contentProblems, stripForeignDomains, TRUSTED_SOURCES } from './checks.mjs';
-import { splitSites, isTelegram, rootDomain, brandLabel, brandKeys, isGenericName, groupByBrand, mainSiteFirst, findBrandPage, addSites } from './brands.mjs';
+import { splitSites, isTelegram, rootDomain, brandLabel, brandKeys, isGenericName, groupByBrand, mainSiteFirst, findBrandPage, addSites, dropSoleSiteClaims } from './brands.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const OUT_DIR = path.join(ROOT, 'src/data/companies');
@@ -649,9 +649,9 @@ async function main() {
         domains: f.sites,
         status: 'cbr_warning',
         checkedAt: today,
-        summary: String(out.summary || '').trim(),
+        summary: dropSoleSiteClaims(String(out.summary || '').trim()),
         facts: f.facts,
-        sections: (out.sections || []).map((s) => ({ heading: String(s.heading || '').trim(), body: String(s.body || '').trim() })),
+        sections: (out.sections || []).map((s) => ({ heading: String(s.heading || '').trim(), body: dropSoleSiteClaims(String(s.body || '').trim()) })),
         cbrId: r.Id,
         sources: { cbr: `https://www.cbr.ru/inside/warning-list/detail/?id=${r.Id}` },
       });
@@ -771,9 +771,9 @@ async function addManual() {
     domains: f.sites,
     status,
     checkedAt: today,
-    summary: String(out.summary || '').trim(),
+    summary: dropSoleSiteClaims(String(out.summary || '').trim()),
     facts: f.facts,
-    sections: (out.sections || []).map((s) => ({ heading: String(s.heading || '').trim(), body: String(s.body || '').trim() })),
+    sections: (out.sections || []).map((s) => ({ heading: String(s.heading || '').trim(), body: dropSoleSiteClaims(String(s.body || '').trim()) })),
     ...(hit ? { cbrId: hit.Id, sources: { cbr: `https://www.cbr.ru/inside/warning-list/detail/?id=${hit.Id}` } } : { manual: true }),
     ...(f.raw.readerReports ? { hasReports: true } : {}),
   });

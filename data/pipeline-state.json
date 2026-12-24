@@ -1410,6 +1410,12 @@
    "slug": "quantumasset",
    "at": "2026-12-24",
    "manual": true
+  },
+  "44016:tradexpromax.sbs": {
+   "status": "published",
+   "slug": "tradexpromax",
+   "at": "2026-12-24",
+   "manual": true
   }
  }
 }

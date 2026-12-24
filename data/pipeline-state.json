@@ -1028,6 +1028,11 @@
    "slug": "veltrivongroup",
    "at": "2026-12-23"
   },
+  "50304": {
+   "status": "published",
+   "slug": "sterlingtrust",
+   "at": "2026-12-24"
+  },
   "manual:aequitaxes.com": {
    "status": "published",
    "slug": "aequitaxes",
@@ -1193,11 +1198,11 @@
   },
   "44026:remnar-tech.online": {
    "status": "rejected",
-   "attempts": 4,
+   "attempts": 5,
    "problems": [
     "сайт не из фактов: remnartech.com"
    ],
-   "at": "2026-12-23"
+   "at": "2026-12-24"
   },
   "44026:kymiatouch.net": {
    "status": "published",
@@ -1323,6 +1328,76 @@
    "status": "published",
    "slug": "lavoc-hem",
    "at": "2026-12-23"
+  },
+  "42986:felizagu.net": {
+   "status": "published",
+   "slug": "felizagu",
+   "at": "2026-12-24"
+  },
+  "42986:feli-zagu.site": {
+   "status": "published",
+   "slug": "feli-zagu",
+   "at": "2026-12-24"
+  },
+  "42986:adew-emba.link": {
+   "status": "published",
+   "slug": "adew-emba",
+   "at": "2026-12-24"
+  },
+  "42986:so-willi.online": {
+   "status": "published",
+   "slug": "so-willi",
+   "at": "2026-12-24"
+  },
+  "42986:sowilli.net": {
+   "status": "published",
+   "slug": "sowilli",
+   "at": "2026-12-24"
+  },
+  "42986:goviaetinc.com": {
+   "status": "published",
+   "slug": "goviaetinc",
+   "at": "2026-12-24"
+  },
+  "42986:thesaforos.com": {
+   "status": "published",
+   "slug": "thesaforos",
+   "at": "2026-12-24"
+  },
+  "42986:kulinariec.com": {
+   "status": "published",
+   "slug": "kulinariec",
+   "at": "2026-12-24"
+  },
+  "42986:kulina-riec.pro": {
+   "status": "published",
+   "slug": "kulina-riec",
+   "at": "2026-12-24"
+  },
+  "42986:eclem-kt.com": {
+   "status": "published",
+   "slug": "eclem-kt",
+   "at": "2026-12-24"
+  },
+  "42986:eclemkt.net": {
+   "status": "published",
+   "slug": "eclemkt",
+   "at": "2026-12-24"
+  },
+  "42986:pixe-tivo.world": {
+   "status": "published",
+   "slug": "pixe-tivo",
+   "at": "2026-12-24"
+  },
+  "42986:solgenlife.org": {
+   "status": "published",
+   "slug": "solgenlife",
+   "at": "2026-12-24"
+  },
+  "42986:solgen-life.vip": {
+   "status": "published",
+   "slug": "solgen-life",
+   "at": "2026-12-24"
   }
  }
 }

@@ -6,6 +6,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { uniqueSlug } from './pipeline.mjs';
+import { addRedirects } from './redirects.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const DIR = path.join(ROOT, 'src/data/companies');
@@ -14,8 +15,6 @@ const DRY = process.argv.includes('--dry');
 const files = (await fs.readdir(DIR)).filter((f) => f.endsWith('.json')).sort();
 const pages = await Promise.all(files.map(async (f) => ({ f, c: JSON.parse(await fs.readFile(path.join(DIR, f), 'utf8')) })));
 
-const redirectsFile = path.join(ROOT, 'data/redirects.json');
-const redirects = JSON.parse(await fs.readFile(redirectsFile, 'utf8').catch(() => '[]'));
 const used = new Set();
 const moves = [];
 // Сначала страницы, у которых адрес уже правильный, чтобы они его сохранили.
@@ -42,18 +41,7 @@ for (const m of moves) {
   await fs.writeFile(path.join(DIR, `${m.next}.json`), JSON.stringify(p.c, null, 2) + '\n');
   await fs.unlink(path.join(DIR, m.file));
   for (const r of Object.values(state.records)) if (r.slug === oldSlug) r.slug = m.next;
-  redirects.push({ from: m.from, to: m.to });
 }
 await fs.writeFile(statePath, JSON.stringify(state, null, 1) + '\n');
-await fs.writeFile(redirectsFile, JSON.stringify(redirects, null, 1) + '\n');
-
-// Блок редиректов в .htaccess (перезаписывается целиком при каждом запуске).
-const htPath = path.join(ROOT, 'public/.htaccess');
-let ht = await fs.readFile(htPath, 'utf8');
-const esc = (s) => s.replace(/^\//, '').replace(/\/$/, '').replace(/[.+?*()[\]{}^$|\\]/g, '\\$&');
-const block = ['# BEGIN старые адреса компаний', ...redirects.map((r) => `RewriteRule ^${esc(r.from)}/?$ ${r.to} [L,R=301]`), '# END старые адреса компаний'].join('\n');
-ht = ht.replace(/\n?# BEGIN старые адреса компаний[\s\S]*?# END старые адреса компаний\n?/, '\n');
-// После правил HTTPS/www, до остальных настроек.
-ht = ht.replace(/(RewriteRule \^ https:\/\/%1%\{REQUEST_URI\} \[L,R=301\]\n)/, `$1${block}\n`);
-await fs.writeFile(htPath, ht);
+await addRedirects(moves);
 console.log('Готово: файлы переименованы, редиректы записаны в public/.htaccess');

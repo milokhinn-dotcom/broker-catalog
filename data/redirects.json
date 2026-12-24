@@ -198,5 +198,120 @@
  {
   "from": "/brokers/xmarketmasters-com/",
   "to": "/brokers/xmarketmasters/"
+ },
+ {
+  "from": "/brokers/ace-soedge/",
+  "to": "/brokers/acesoedge/",
+  "at": "2026-12-24"
+ },
+ {
+  "from": "/brokers/amax-loyalty/",
+  "to": "/brokers/amaxloyalty/",
+  "at": "2026-12-24"
+ },
+ {
+  "from": "/brokers/annui-tao/",
+  "to": "/brokers/annuitao/",
+  "at": "2026-12-24"
+ },
+ {
+  "from": "/brokers/bitbridges-online/",
+  "to": "/investments/bitbridges/",
+  "at": "2026-12-24"
+ },
+ {
+  "from": "/brokers/dex-numis/",
+  "to": "/brokers/dexnumis/",
+  "at": "2026-12-24"
+ },
+ {
+  "from": "/brokers/eclem-kt/",
+  "to": "/brokers/eclemkt/",
+  "at": "2026-12-24"
+ },
+ {
+  "from": "/brokers/eliteprofessionaltrade-co/",
+  "to": "/brokers/eliteprofessionaltrade/",
+  "at": "2026-12-24"
+ },
+ {
+  "from": "/brokers/feli-zagu/",
+  "to": "/brokers/felizagu/",
+  "at": "2026-12-24"
+ },
+ {
+  "from": "/brokers/firya-leom/",
+  "to": "/brokers/firyaleom/",
+  "at": "2026-12-24"
+ },
+ {
+  "from": "/brokers/goa-satta/",
+  "to": "/brokers/goasatta/",
+  "at": "2026-12-24"
+ },
+ {
+  "from": "/brokers/kulina-riec/",
+  "to": "/brokers/kulinariec/",
+  "at": "2026-12-24"
+ },
+ {
+  "from": "/brokers/lavoc-hem/",
+  "to": "/brokers/lavochem/",
+  "at": "2026-12-24"
+ },
+ {
+  "from": "/investments/lumenx34/",
+  "to": "/investments/lumenx/",
+  "at": "2026-12-24"
+ },
+ {
+  "from": "/investments/lumenx38/",
+  "to": "/investments/lumenx/",
+  "at": "2026-12-24"
+ },
+ {
+  "from": "/brokers/mc-prime-cx/",
+  "to": "/brokers/mc-prime/",
+  "at": "2026-12-24"
+ },
+ {
+  "from": "/brokers/oneit-woh/",
+  "to": "/brokers/oneitwoh/",
+  "at": "2026-12-24"
+ },
+ {
+  "from": "/brokers/solgen-life/",
+  "to": "/brokers/solgenlife/",
+  "at": "2026-12-24"
+ },
+ {
+  "from": "/brokers/somu-nyc/",
+  "to": "/brokers/somunyc/",
+  "at": "2026-12-24"
+ },
+ {
+  "from": "/brokers/so-willi/",
+  "to": "/brokers/sowilli/",
+  "at": "2026-12-24"
+ },
+ {
+  "from": "/brokers/tazeez-co/",
+  "to": "/brokers/tazeezco/",
+  "at": "2026-12-24"
+ },
+ {
+  "from": "/brokers/tiffin-tin/",
+  "to": "/brokers/tiffintin/",
+  "at": "2026-12-24"
+ },
+ {
+  "from": "/brokers/torre-myg/",
+  "to": "/brokers/torremyg/",
+  "at": "2026-12-24"
+ },
+ {
+  "from": "/brokers/xylotrade-uk/",
+  "to": "/brokers/xylotrade/",
+  "at": "2026-12-24"
  }
 ]

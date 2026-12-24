@@ -17,6 +17,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { runChecks, contentProblems, stripForeignDomains, TRUSTED_SOURCES } from './checks.mjs';
+import { splitSites, isTelegram, rootDomain, brandLabel, brandKeys, isGenericName, groupByBrand, mainSiteFirst, findBrandPage, addSites } from './brands.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const OUT_DIR = path.join(ROOT, 'src/data/companies');
@@ -57,26 +58,49 @@ const SIGN_TO_CATEGORY = [
 //  - нелегальных кредиторов и страхование (не наша тематика).
 // Мошенники часто делают под каждый сайт новый бренд, а ЦБ сводит их в одну запись.
 // Человек ищет тот бренд или сайт, который его обманул, поэтому такую запись делим:
-// одна страница на каждый сайт, со своим названием и без списка остальной сети.
+// одна страница на каждый бренд, со своим названием и без списка остальной сети.
+// Сайты одного бренда (felizagu.net и feli-zagu.site) остаются вместе на одной странице.
 // Запись с одним названием и несколькими зеркалами остаётся одной страницей.
 function expandRecord(r) {
-  const names = String(r.Name || '').split(/,\s*/).map((x) => x.trim()).filter(Boolean);
+  const names = isGenericName(r.Name) ? [] : String(r.Name || '').split(/,\s*/).map((x) => x.trim()).filter(Boolean);
   const web = splitSites(r.Site || '').filter((x) => !isTelegram(x));
-  if (names.length < 2 || web.length < 2) return [{ ...r, key: String(r.Id) }];
-  return web.map((site) => {
-    const key = normKey(rootDomain(site).split('.')[0]);
-    const match = names.find((n) => normKey(n) && (key.includes(normKey(n)) || normKey(n).includes(key)));
-    return { ...r, Name: match || nameFromDomain(site), Site: site, key: `${r.Id}:${rootDomain(site)}`, split: true };
+  if (names.length === 1 || web.length < 2) return [{ ...r, ...(names.length ? {} : { Name: nameFromDomain(web[0] || r.Site) }), key: String(r.Id) }];
+  const parts = web.map((site) => ({ site, name: matchName(names, site) || nameFromDomain(site) }));
+  return groupByBrand(parts, (p) => brandKeys({ name: p.name, sites: [p.site] })).map((group) => {
+    const sites = mainSiteFirst(group.map((p) => p.site));
+    const name = group.find((p) => p.site === sites[0]).name;
+    return { ...r, Name: name, Site: sites.join(', '), key: `${r.Id}:${rootDomain(sites[0])}`, split: true };
   });
 }
 
-function selectCandidates(rc, state, hot = new Set(), knownDomains = new Set()) {
+// Название из записи, которое подходит к сайту: точное совпадение, иначе самое длинное.
+function matchName(names, site) {
+  const key = normKey(brandLabel(site));
+  const fit = names.filter((n) => normKey(n) && (key.includes(normKey(n)) || normKey(n).includes(key)));
+  return fit.find((n) => normKey(n) === key) || fit.sort((a, b) => normKey(b).length - normKey(a).length)[0];
+}
+
+function eligibleRecords(rc) {
   return rc
     .filter((r) => r.OrgType === 'Интернет-проект' && r.Site && !r.Closed)
     .filter((r) => !/легального участника/i.test(r.Comment || ''))
     .map((r) => ({ ...r, baseCategory: SIGN_TO_CATEGORY.find(([re]) => re.test(r.Sign || ''))?.[1] }))
     .filter((r) => r.baseCategory)
-    .flatMap(expandRecord)
+    .flatMap(expandRecord);
+}
+
+// Если у бренда уже есть страница, новый сайт добавляем на неё, а не создаём дубль.
+// Возвращает страницу, если запись к ней относится; changed — появились новые сайты.
+function attachToBrandPage(pages, r) {
+  const sites = splitSites(r.Site);
+  const page = findBrandPage(pages, { name: r.Name, sites });
+  if (!page) return null;
+  const record = page.cbrId === r.Id ? null : { date: ruDate(r.DT), url: `https://www.cbr.ru/inside/warning-list/detail/?id=${r.Id}` };
+  return { page, changed: addSites(page, sites, record) };
+}
+
+function selectCandidates(records, state, hot = new Set(), knownDomains = new Set()) {
+  return records
     .filter((r) => {
       const s = state.records[r.key];
       return !s || s.status === 'rejected'; // не прошедшие повторяются без лимита
@@ -161,12 +185,6 @@ function recordKeys(r) {
 
 // ---------- 2. Факты без ИИ ----------
 
-const splitSites = (s) =>
-  [...new Set(s.split(/[,;\s]+/).map((x) => x.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/$/, '')).filter(Boolean))];
-
-const isTelegram = (s) => /^t\.me\//.test(s);
-const rootDomain = (s) => s.split('/')[0].replace(/^www\./, '');
-
 // RDAP-сервер для зоны домена берём из официального реестра IANA.
 let rdapBootstrap = null;
 async function rdapBase(tld) {
@@ -222,7 +240,7 @@ function monthsBetween(a, b) {
 
 // Красивое имя из домена: aequitaxes.com → Aequitaxes.
 const nameFromDomain = (d) => {
-  const label = rootDomain(d).replace(/^t\.me\//, '').split('.')[0];
+  const label = isTelegram(d) ? d.slice(5) : brandLabel(d);
   return label.charAt(0).toUpperCase() + label.slice(1);
 };
 
@@ -300,6 +318,7 @@ const SYSTEM_PROMPT = `Ты пишешь справочные страницы �
 - Не обещай возврат денег и не используй слово «гарантируем».
 - Любую дату пиши словами в том же виде, что в фактах (например «8 декабря 2026»), числа не меняй.
 - Из сайтов можно упоминать только сайты проекта из sites и официальные источники: ${TRUSTED_SOURCES.join(', ')}. Их стоит упоминать там, где они помогают читателю (проверить лицензию, подать обращение, заявление в полицию). Другие домены, в том числе регистраторов и любых компаний, не пиши.
+- Не пиши, что у проекта один сайт, единственный домен или нет других сайтов и названий: этого в фактах нет.
 - Простой язык, короткие абзацы, без канцелярита и без воды.
 - Пиши от лица редакции сайта. Не упоминай, что текст написан автоматически, нейросетью, ИИ или по шаблону.
 Ответ — строго JSON.`;
@@ -459,6 +478,7 @@ async function sendReport(report, queueLeft) {
     report.stopReason ? `\n**Остановлено:** ${report.stopReason}` : '',
     stuck.length ? `\n### ⚠️ Застряли (${STUCK_AFTER}+ попыток, стоит посмотреть)\n${stuck.map((x) => `- ${x.name} (${x.cbr}), попыток ${x.attempt}: ${x.why}`).join('\n')}` : '',
     p.length ? `\n### Опубликовано\n${p.map((x) => `- [${x.name}](${x.url})${x.hot ? ' — есть у конкурентов' : ''}${x.repaired ? ' — текст исправлен автоматически' : ''}`).join('\n')}` : '',
+    report.attached.length ? `\n### Новые сайты добавлены на страницы уже опубликованных компаний\n${report.attached.map((x) => `- [${x.name}](${x.url})`).join('\n')}` : '',
     r.length > stuck.length ? `\n### Не прошли проверку, повтор в следующем запуске\n${r.filter((x) => x.attempt < STUCK_AFTER).map((x) => `- ${x.name} (попытка ${x.attempt}): ${x.why}`).join('\n')}` : '',
     `\nВ очереди осталось кандидатов: ${queueLeft - p.length}`,
   ].filter(Boolean).join('\n');
@@ -469,6 +489,7 @@ async function sendReport(report, queueLeft) {
   const lines = [
     `📊 Генерация страниц ${today}`,
     `Опубликовано: ${p.length}, на повтор: ${r.length}${stuck.length ? `, застряли: ${stuck.length}` : ''}`,
+    report.attached.length ? `🔗 Новые сайты добавлены к уже опубликованным компаниям: ${report.attached.length}` : '',
     report.stopReason ? `⚠️ Остановлено: ${report.stopReason}` : '',
     ...stuck.slice(0, 10).map((x) => `⚠️ Застряла: ${x.name}, попыток ${x.attempt} — ${x.cbr}\n   ${x.why.slice(0, 150)}`),
     ...p.slice(0, 15).map((x) => `✅ ${x.name} — ${x.url}`),
@@ -576,7 +597,22 @@ async function main() {
   log(`Список ЦБ: ${rc.length} записей`);
   const hot = await loadCompetitorSlugs();
   const knownDomains = new Set(existing.flatMap((c) => c.domains.map(rootDomain)));
-  const candidates = orderCandidates(selectCandidates(rc, state, hot, knownDomains));
+  const records = eligibleRecords(rc);
+  const attached = [];
+  const attach = async (r) => {
+    const hit = attachToBrandPage(existing, r);
+    if (!hit) return false;
+    if (hit.changed) {
+      if (!DRY) await fs.writeFile(path.join(OUT_DIR, `${hit.page.slug}.json`), JSON.stringify(hit.page, null, 2) + '\n');
+      hit.page.domains.forEach((d) => knownDomains.add(rootDomain(d)));
+      attached.push({ name: hit.page.name, url: `${SITE_URL}/${hit.page.category}/${hit.page.slug}/` });
+      log(`+ ${r.Site}: сайт добавлен на страницу ${hit.page.name} → /${hit.page.category}/${hit.page.slug}/`);
+    }
+    if (state.records[r.key]?.status !== 'published') state.records[r.key] = { status: 'published', slug: hit.page.slug, at: today };
+    return true;
+  };
+  for (const r of records) await attach(r);
+  const candidates = orderCandidates(selectCandidates(records, state, hot, knownDomains));
   log(`Кандидатов: ${candidates.length} (из них есть у конкурентов: ${candidates.filter((c) => c.hot).length}), лимит за запуск: ${LIMIT}`);
 
   if (!process.env.OPENAI_API_KEY) {
@@ -593,14 +629,14 @@ async function main() {
   // и остановка после 3 ошибок OpenAI подряд (неверный ключ, модель, лимиты).
   const MAX_TRIES = LIMIT * 3;
   let published = 0, rejected = 0, tries = 0;
-  const report = { published: [], rejected: [], stopReason: '' };
+  const report = { published: [], rejected: [], attached, stopReason: '' };
   for (const r of candidates) {
     if (published >= LIMIT) break;
     if (tries >= MAX_TRIES) { report.stopReason = `достигнут предел попыток (${MAX_TRIES})`; log(`Достигнут предел попыток (${MAX_TRIES}), остановка.`); break; }
     if (apiErrorsInRow >= 3) { report.stopReason = '3 ошибки OpenAI подряд: проверьте ключ, модель и баланс'; log('3 ошибки OpenAI подряд, остановка. Проверьте ключ, модель и баланс.'); break; }
     tries++;
     const prev = state.records[r.key] || { attempts: 0 };
-    if (splitSites(r.Site).some((site) => knownDomains.has(rootDomain(site)))) continue;
+    if (splitSites(r.Site).some((site) => knownDomains.has(rootDomain(site))) || (await attach(r))) continue;
     try {
       const f = await collectFacts(r);
       const slug = uniqueSlug(f.domain, usedSlugs);
@@ -691,6 +727,19 @@ async function addManual() {
   let r, f, status;
   if (hit) {
     const part = expandRecord(hit).find((x) => splitSites(x.Site).some((s) => rootDomain(s) === domain)) || { ...hit, key: String(hit.Id) };
+    // У бренда уже есть страница с другим сайтом — добавляем сайт на неё, а не создаём дубль.
+    const same = dup ? null : attachToBrandPage(existing, part);
+    if (same) {
+      const url = `${SITE_URL}/${same.page.category}/${same.page.slug}/`;
+      if (!DRY) {
+        await fs.writeFile(path.join(OUT_DIR, `${same.page.slug}.json`), JSON.stringify(same.page, null, 2) + '\n');
+        state.records[part.key] = { status: 'published', slug: same.page.slug, at: today, manual: true };
+        await fs.writeFile(STATE_FILE, JSON.stringify(state, null, 1) + '\n');
+      }
+      log(`${domain} добавлен на страницу ${same.page.name} → ${url}`);
+      await summary(`У компании **${same.page.name}** уже есть страница, сайт **${domain}** добавлен на неё: ${url}`);
+      return;
+    }
     r = { ...part, baseCategory: category || SIGN_TO_CATEGORY.find(([re]) => re.test(hit.Sign || ''))?.[1] || 'investments' };
     f = await collectFacts(r, part.split ? null : site);
     if (process.env.ADD_NAME) f.name = f.raw.name = process.env.ADD_NAME;
@@ -705,6 +754,13 @@ async function addManual() {
   }
   if (process.env.ADD_REPORTS) f.raw.readerReports = String(process.env.ADD_REPORTS).trim().slice(0, 500);
 
+  // При перезаписи сохраняем сайты того же бренда из других записей ЦБ.
+  if (dup && hit) {
+    const keys = brandKeys({ name: f.name, sites: f.sites });
+    const kept = dup.domains.filter((d) => !f.sites.some((s) => rootDomain(s) === rootDomain(d)) && [...brandKeys({ name: '', sites: [d] })].some((k) => keys.has(k)));
+    f.sites = [...f.sites, ...kept];
+    f.facts.push(...dup.facts.filter((x) => kept.some((d) => x.label === `Запись Банка России о ${d}`)));
+  }
   const others = dup ? existing.filter((c) => c !== dup) : existing;
   const usedSlugs = new Set(others.map((c) => c.slug));
   const slug = dup ? dup.slug : uniqueSlug(domain, usedSlugs);

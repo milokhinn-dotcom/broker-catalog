@@ -24,10 +24,10 @@ if (ALL || urls.length) {
 }
 if (ALL) {
   urls.push(`${SITE}/how-we-check/`);
-  // Старые адреса после смены URL: Яндекс увидит 301 и перенесёт их на новые.
-  const redirects = JSON.parse(await fs.readFile(path.join(ROOT, 'data/redirects.json'), 'utf8').catch(() => '[]'));
-  urls.push(...redirects.map((r) => `${SITE}${r.from}`));
 }
+// Старые адреса после смены URL: Яндекс увидит 301 и перенесёт их на новые.
+const redirects = JSON.parse(await fs.readFile(path.join(ROOT, 'data/redirects.json'), 'utf8').catch(() => '[]'));
+urls.push(...redirects.filter((r) => ALL || (r.at || '') >= since).map((r) => `${SITE}${r.from}`));
 
 if (!urls.length) {
   console.log('IndexNow: новых страниц нет, ничего не отправляю.');

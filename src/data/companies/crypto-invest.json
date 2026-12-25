@@ -4,7 +4,11 @@
   "name": "Crypto-Invest",
   "domains": [
     "crypto-invest.pro",
-    "crypto-investpro.com"
+    "crypto-investpro.com",
+    "crypto-invest.capital",
+    "crypto-invest.icu",
+    "cryptoinvest.boats",
+    "crypto-invest.top"
   ],
   "status": "cbr_warning",
   "checkedAt": "2026-12-11",
@@ -53,6 +57,38 @@
     {
       "label": "Сайт crypto-invest.pro на 11 декабря 2026",
       "value": "сайт недоступен"
+    },
+    {
+      "label": "Запись Банка России о crypto-invest.capital",
+      "value": "Внесена 26 марта 2025",
+      "source": {
+        "title": "cbr.ru",
+        "url": "https://www.cbr.ru/inside/warning-list/detail/?id=36940"
+      }
+    },
+    {
+      "label": "Запись Банка России о crypto-invest.icu",
+      "value": "Внесена 10 апреля 2023",
+      "source": {
+        "title": "cbr.ru",
+        "url": "https://www.cbr.ru/inside/warning-list/detail/?id=18910"
+      }
+    },
+    {
+      "label": "Запись Банка России о cryptoinvest.boats",
+      "value": "Внесена 20 декабря 2022",
+      "source": {
+        "title": "cbr.ru",
+        "url": "https://www.cbr.ru/inside/warning-list/detail/?id=17310"
+      }
+    },
+    {
+      "label": "Запись Банка России о crypto-invest.top",
+      "value": "Внесена 5 октября 2022",
+      "source": {
+        "title": "cbr.ru",
+        "url": "https://www.cbr.ru/inside/warning-list/detail/?id=16207"
+      }
     }
   ],
   "sections": [

@@ -3,7 +3,9 @@
   "category": "brokers",
   "name": "Grand Markets",
   "domains": [
-    "grandmarkets.com"
+    "grandmarkets.com",
+    "grand-markets.com",
+    "cesarfx.com/trade"
   ],
   "status": "cbr_warning",
   "checkedAt": "2026-12-09",
@@ -44,6 +46,14 @@
     {
       "label": "Сайт grandmarkets.com на 9 декабря 2026",
       "value": "сайт доступен"
+    },
+    {
+      "label": "Запись Банка России о grand-markets.com",
+      "value": "Внесена 21 декабря 2021",
+      "source": {
+        "title": "cbr.ru",
+        "url": "https://www.cbr.ru/inside/warning-list/detail/?id=12018"
+      }
     }
   ],
   "sections": [

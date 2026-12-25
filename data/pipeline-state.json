@@ -1,5 +1,40 @@
 {
  "records": {
+  "12018": {
+   "status": "published",
+   "slug": "grandmarkets",
+   "at": "2026-12-25"
+  },
+  "16207": {
+   "status": "published",
+   "slug": "crypto-invest",
+   "at": "2026-12-25"
+  },
+  "18822": {
+   "status": "published",
+   "slug": "invest-trade",
+   "at": "2026-12-25"
+  },
+  "18910": {
+   "status": "published",
+   "slug": "crypto-invest",
+   "at": "2026-12-25"
+  },
+  "27789": {
+   "status": "published",
+   "slug": "cryptoproinvest",
+   "at": "2026-12-25"
+  },
+  "36940": {
+   "status": "published",
+   "slug": "crypto-invest",
+   "at": "2026-12-25"
+  },
+  "38673": {
+   "status": "published",
+   "slug": "velqora",
+   "at": "2026-12-25"
+  },
   "39776": {
    "status": "published",
    "slug": "fructuaria",
@@ -1023,6 +1058,21 @@
    "slug": "aprobitcapitals",
    "at": "2026-12-18"
   },
+  "50109": {
+   "status": "published",
+   "slug": "decadelogicsonline",
+   "at": "2026-12-25"
+  },
+  "50122": {
+   "status": "published",
+   "slug": "sparkstrade",
+   "at": "2026-12-25"
+  },
+  "50186": {
+   "status": "published",
+   "slug": "dbxcore",
+   "at": "2026-12-25"
+  },
   "50208": {
    "status": "published",
    "slug": "veltrivongroup",
@@ -1416,6 +1466,131 @@
    "slug": "tradexpromax",
    "at": "2026-12-24",
    "manual": true
+  },
+  "49434:silverwertune.space": {
+   "status": "published",
+   "slug": "silverwertune",
+   "at": "2026-12-25"
+  },
+  "49434:batorbecserelat.com": {
+   "status": "published",
+   "slug": "silverwertune",
+   "at": "2026-12-25"
+  },
+  "48646:kapitalviresta.biz": {
+   "status": "published",
+   "slug": "kapitalviresta",
+   "at": "2026-12-25"
+  },
+  "48646:brintaxio-flarvix.biz": {
+   "status": "published",
+   "slug": "kapitalviresta",
+   "at": "2026-12-25"
+  },
+  "42986:pixetivo.com": {
+   "status": "published",
+   "slug": "pixe-tivo",
+   "at": "2026-12-25"
+  },
+  "32374:capalphaforgex.com": {
+   "status": "published",
+   "slug": "capalphaforgex",
+   "at": "2026-12-25"
+  },
+  "31195:orionedge.live": {
+   "status": "published",
+   "slug": "orion-edge",
+   "at": "2026-12-25"
+  },
+  "31143:tradnova.org": {
+   "status": "published",
+   "slug": "tradnova",
+   "at": "2026-12-25"
+  },
+  "28977:blockfortxchange.com": {
+   "status": "published",
+   "slug": "blockfort",
+   "at": "2026-12-25"
+  },
+  "27583:invest-trend.ru": {
+   "status": "published",
+   "slug": "invest-trend",
+   "at": "2026-12-25"
+  },
+  "17310:cryptoinvest.boats": {
+   "status": "published",
+   "slug": "crypto-invest",
+   "at": "2026-12-25"
+  },
+  "9805:apex-trade.org": {
+   "status": "published",
+   "slug": "apextrademarkets",
+   "at": "2026-12-25"
+  },
+  "8009:binodex.com.ru": {
+   "status": "published",
+   "slug": "binodex",
+   "at": "2026-12-25"
+  },
+  "44016:coinancetrad.com": {
+   "status": "published",
+   "slug": "coinancetrad",
+   "at": "2026-12-25"
+  },
+  "44016:beaconautovest.com": {
+   "status": "published",
+   "slug": "beaconautovest",
+   "at": "2026-12-25"
+  },
+  "43746:tana-yieldspire.com": {
+   "status": "published",
+   "slug": "tana-yieldspire",
+   "at": "2026-12-25"
+  },
+  "43746:mallee-capitholm.com": {
+   "status": "published",
+   "slug": "mallee-capitholm",
+   "at": "2026-12-25"
+  },
+  "43407:jtxpromax.com": {
+   "status": "published",
+   "slug": "jtxpromax",
+   "at": "2026-12-25"
+  },
+  "43407:coinaxie.com": {
+   "status": "published",
+   "slug": "coinaxie",
+   "at": "2026-12-25"
+  },
+  "43407:globaledge.ltd": {
+   "status": "published",
+   "slug": "globaledge",
+   "at": "2026-12-25"
+  },
+  "43407:earnfx.live": {
+   "status": "published",
+   "slug": "earnfx",
+   "at": "2026-12-25"
+  },
+  "42986:raqqona.net": {
+   "status": "published",
+   "slug": "raqqona",
+   "at": "2026-12-25"
+  },
+  "42986:aimocure.info": {
+   "status": "published",
+   "slug": "aimocure",
+   "at": "2026-12-25"
+  },
+  "42986:saritaerp.com": {
+   "status": "published",
+   "slug": "saritaerp",
+   "at": "2026-12-25"
+  },
+  "42986:selennior.com": {
+   "status": "published",
+   "slug": "selennior",
+   "at": "2026-12-25"
   }
  }
 }

@@ -3,7 +3,8 @@
   "category": "brokers",
   "name": "INVEST-TREND",
   "domains": [
-    "invest-trend.space"
+    "invest-trend.space",
+    "invest-trend.ru"
   ],
   "status": "cbr_warning",
   "checkedAt": "2026-12-09",
@@ -44,6 +45,14 @@
     {
       "label": "Сайт invest-trend.space на 9 декабря 2026",
       "value": "сайт недоступен"
+    },
+    {
+      "label": "Запись Банка России о invest-trend.ru",
+      "value": "Внесена 3 июня 2024",
+      "source": {
+        "title": "cbr.ru",
+        "url": "https://www.cbr.ru/inside/warning-list/detail/?id=27583"
+      }
     }
   ],
   "sections": [

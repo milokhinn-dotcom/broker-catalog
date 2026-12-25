@@ -3,7 +3,9 @@
   "category": "investments",
   "name": "Capital Alpha Forgex",
   "domains": [
-    "capalphaforgex.ltd"
+    "capalphaforgex.ltd",
+    "capalphaforgex.com",
+    "cap-alphaforgex.com"
   ],
   "status": "cbr_warning",
   "checkedAt": "2026-12-22",
@@ -44,6 +46,14 @@
     {
       "label": "Сайт capalphaforgex.ltd на 22 декабря 2026",
       "value": "сайт доступен"
+    },
+    {
+      "label": "Запись Банка России о capalphaforgex.com",
+      "value": "Внесена 14 ноября 2024",
+      "source": {
+        "title": "cbr.ru",
+        "url": "https://www.cbr.ru/inside/warning-list/detail/?id=32374"
+      }
     }
   ],
   "sections": [

@@ -3,7 +3,10 @@
   "category": "brokers",
   "name": "ApexTrade",
   "domains": [
-    "apextrademarkets.com"
+    "apextrademarkets.com",
+    "www.apex-trade.org",
+    "apex-trade.org",
+    "room.apex-trade.org"
   ],
   "status": "cbr_warning",
   "checkedAt": "2026-12-09",
@@ -44,6 +47,14 @@
     {
       "label": "Сайт apextrademarkets.com на 9 декабря 2026",
       "value": "сайт доступен"
+    },
+    {
+      "label": "Запись Банка России о www.apex-trade.org",
+      "value": "Внесена 1 июля 2021",
+      "source": {
+        "title": "cbr.ru",
+        "url": "https://www.cbr.ru/inside/warning-list/detail/?id=9805"
+      }
     }
   ],
   "sections": [

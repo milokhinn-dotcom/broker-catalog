@@ -41,6 +41,11 @@
    "at": "2026-12-09",
    "manual": true
   },
+  "42962": {
+   "status": "published",
+   "slug": "agrowealthbuilder",
+   "at": "2026-12-26"
+  },
   "43022": {
    "status": "published",
    "slug": "xxprofitsource",
@@ -1083,6 +1088,16 @@
    "slug": "sterlingtrust",
    "at": "2026-12-24"
   },
+  "50359": {
+   "status": "published",
+   "slug": "loydscapital",
+   "at": "2026-12-26"
+  },
+  "50401": {
+   "status": "published",
+   "slug": "tradethrust",
+   "at": "2026-12-26"
+  },
   "manual:aequitaxes.com": {
    "status": "published",
    "slug": "aequitaxes",
@@ -1591,6 +1606,66 @@
    "status": "published",
    "slug": "selennior",
    "at": "2026-12-25"
+  },
+  "42986:afitaustin.com": {
+   "status": "published",
+   "slug": "afitaustin",
+   "at": "2026-12-26"
+  },
+  "42986:yozarest.com": {
+   "status": "published",
+   "slug": "yozarest",
+   "at": "2026-12-26"
+  },
+  "42986:tantrux.net": {
+   "status": "published",
+   "slug": "tantrux",
+   "at": "2026-12-26"
+  },
+  "42986:moxieme.net": {
+   "status": "published",
+   "slug": "moxieme",
+   "at": "2026-12-26"
+  },
+  "42986:retinarxiv.net": {
+   "status": "published",
+   "slug": "retinarxiv",
+   "at": "2026-12-26"
+  },
+  "42986:denhimco.com": {
+   "status": "published",
+   "slug": "denhimco",
+   "at": "2026-12-26"
+  },
+  "42956:kanbilu.net": {
+   "status": "published",
+   "slug": "kanbilu",
+   "at": "2026-12-26"
+  },
+  "42956:aceinndo.com": {
+   "status": "published",
+   "slug": "aceinndo",
+   "at": "2026-12-26"
+  },
+  "42956:edinfonio.com": {
+   "status": "published",
+   "slug": "edinfonio",
+   "at": "2026-12-26"
+  },
+  "42956:simdesro.com": {
+   "status": "published",
+   "slug": "simdesro",
+   "at": "2026-12-26"
+  },
+  "42956:sazilux.net": {
+   "status": "published",
+   "slug": "sazilux",
+   "at": "2026-12-26"
+  },
+  "42956:casitopia.net": {
+   "status": "published",
+   "slug": "casitopia",
+   "at": "2026-12-26"
   }
  }
 }

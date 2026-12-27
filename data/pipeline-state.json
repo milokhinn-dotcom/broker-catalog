@@ -41,6 +41,76 @@
    "at": "2026-12-09",
    "manual": true
   },
+  "42801": {
+   "status": "published",
+   "slug": "amortrovest",
+   "at": "2026-12-27"
+  },
+  "42813": {
+   "status": "published",
+   "slug": "crecor-fundoria",
+   "at": "2026-12-27"
+  },
+  "42844": {
+   "status": "published",
+   "slug": "forexlions",
+   "at": "2026-12-27"
+  },
+  "42868": {
+   "status": "published",
+   "slug": "rcinvest",
+   "at": "2026-12-27"
+  },
+  "42876": {
+   "status": "published",
+   "slug": "smartmarketsfx",
+   "at": "2026-12-27"
+  },
+  "42888": {
+   "status": "published",
+   "slug": "goldenclub",
+   "at": "2026-12-27"
+  },
+  "42902": {
+   "status": "published",
+   "slug": "gammaxt",
+   "at": "2026-12-27"
+  },
+  "42921": {
+   "status": "published",
+   "slug": "findprofit",
+   "at": "2026-12-27"
+  },
+  "42923": {
+   "status": "published",
+   "slug": "oxtotech",
+   "at": "2026-12-27"
+  },
+  "42924": {
+   "status": "published",
+   "slug": "zariadco",
+   "at": "2026-12-27"
+  },
+  "42928": {
+   "status": "published",
+   "slug": "meituan66",
+   "at": "2026-12-27"
+  },
+  "42930": {
+   "status": "published",
+   "slug": "smartstrategicpro",
+   "at": "2026-12-27"
+  },
+  "42934": {
+   "status": "published",
+   "slug": "kysomats",
+   "at": "2026-12-27"
+  },
+  "42955": {
+   "status": "published",
+   "slug": "aprtrading",
+   "at": "2026-12-27"
+  },
   "42962": {
    "status": "published",
    "slug": "agrowealthbuilder",
@@ -1666,6 +1736,11 @@
    "status": "published",
    "slug": "casitopia",
    "at": "2026-12-26"
+  },
+  "42811:bitvaultfinance.com": {
+   "status": "published",
+   "slug": "bitvaultfinance",
+   "at": "2026-12-27"
   }
  }
 }

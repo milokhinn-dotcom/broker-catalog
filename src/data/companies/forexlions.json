@@ -3,7 +3,8 @@
   "category": "brokers",
   "name": "FOREXLIONS",
   "domains": [
-    "forexlions.com"
+    "forexlions.com",
+    "forexlions.online"
   ],
   "status": "cbr_warning",
   "checkedAt": "2026-12-27",
@@ -44,6 +45,14 @@
     {
       "label": "Сайт forexlions.com на 27 декабря 2026",
       "value": "сайт доступен"
+    },
+    {
+      "label": "Запись Банка России о forexlions.online",
+      "value": "Внесена 17 сентября 2025",
+      "source": {
+        "title": "cbr.ru",
+        "url": "https://www.cbr.ru/inside/warning-list/detail/?id=40319"
+      }
     }
   ],
   "sections": [

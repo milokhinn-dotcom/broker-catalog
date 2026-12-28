@@ -41,6 +41,61 @@
    "at": "2026-12-09",
    "manual": true
   },
+  "42391": {
+   "status": "published",
+   "slug": "dbfinser",
+   "at": "2026-12-28"
+  },
+  "42423": {
+   "status": "published",
+   "slug": "assets-mgmt",
+   "at": "2026-12-28"
+  },
+  "42432": {
+   "status": "published",
+   "slug": "burim-trade",
+   "at": "2026-12-28"
+  },
+  "42498": {
+   "status": "published",
+   "slug": "mentorsmarkets",
+   "at": "2026-12-28"
+  },
+  "42513": {
+   "status": "published",
+   "slug": "ultimamarkets",
+   "at": "2026-12-28"
+  },
+  "42519": {
+   "status": "published",
+   "slug": "amchunks",
+   "at": "2026-12-28"
+  },
+  "42547": {
+   "status": "published",
+   "slug": "beirmancapital",
+   "at": "2026-12-28"
+  },
+  "42549": {
+   "status": "published",
+   "slug": "tradesphere",
+   "at": "2026-12-28"
+  },
+  "42568": {
+   "status": "published",
+   "slug": "migucain",
+   "at": "2026-12-28"
+  },
+  "42701": {
+   "status": "published",
+   "slug": "simartex",
+   "at": "2026-12-28"
+  },
+  "42742": {
+   "status": "published",
+   "slug": "investigbot",
+   "at": "2026-12-28"
+  },
   "42801": {
    "status": "published",
    "slug": "amortrovest",
@@ -1741,6 +1796,36 @@
    "status": "published",
    "slug": "bitvaultfinance",
    "at": "2026-12-27"
+  },
+  "41039:crecorfundoria.com": {
+   "status": "published",
+   "slug": "crecor-fundoria",
+   "at": "2026-12-28"
+  },
+  "40319:forexlions.online": {
+   "status": "published",
+   "slug": "forexlions",
+   "at": "2026-12-28"
+  },
+  "42651:axioraelite.com": {
+   "status": "published",
+   "slug": "axioraelite",
+   "at": "2026-12-28"
+  },
+  "42401:tradevoxa.com": {
+   "status": "published",
+   "slug": "tradevoxa",
+   "at": "2026-12-28"
+  },
+  "42392:nexabullcapital.com": {
+   "status": "published",
+   "slug": "nexabullcapital",
+   "at": "2026-12-28"
+  },
+  "42390:tagmarkets.com": {
+   "status": "published",
+   "slug": "tagmarkets",
+   "at": "2026-12-28"
   }
  }
 }

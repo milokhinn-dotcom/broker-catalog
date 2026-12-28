@@ -3,7 +3,8 @@
   "category": "brokers",
   "name": "Crecor-Fundoria",
   "domains": [
-    "crecor-fundoria.com"
+    "crecor-fundoria.com",
+    "crecorfundoria.com"
   ],
   "status": "cbr_warning",
   "checkedAt": "2026-12-27",
@@ -44,6 +45,14 @@
     {
       "label": "Сайт crecor-fundoria.com на 27 декабря 2026",
       "value": "сайт недоступен"
+    },
+    {
+      "label": "Запись Банка России о crecorfundoria.com",
+      "value": "Внесена 1 ноября 2025",
+      "source": {
+        "title": "cbr.ru",
+        "url": "https://www.cbr.ru/inside/warning-list/detail/?id=41039"
+      }
     }
   ],
   "sections": [

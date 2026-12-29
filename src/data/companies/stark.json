@@ -4,7 +4,8 @@
   "name": "STARK market",
   "domains": [
     "stark.investments",
-    "stark.market"
+    "stark.market",
+    "stark.company"
   ],
   "status": "cbr_warning",
   "checkedAt": "2026-12-09",
@@ -32,7 +33,7 @@
     },
     {
       "label": "Сайты и каналы из записи ЦБ",
-      "value": "stark.investments, stark.market",
+      "value": "stark.investments, stark.market, stark.company",
       "source": {
         "title": "cbr.ru",
         "url": "https://www.cbr.ru/inside/warning-list/detail/?id=49025"

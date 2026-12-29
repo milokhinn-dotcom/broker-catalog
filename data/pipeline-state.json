@@ -41,6 +41,21 @@
    "at": "2026-12-09",
    "manual": true
   },
+  "42289": {
+   "status": "published",
+   "slug": "figinvestmentsltd",
+   "at": "2026-12-29"
+  },
+  "42324": {
+   "status": "published",
+   "slug": "legendex",
+   "at": "2026-12-29"
+  },
+  "42386": {
+   "status": "published",
+   "slug": "bulliancecopytrades",
+   "at": "2026-12-29"
+  },
   "42391": {
    "status": "published",
    "slug": "dbfinser",
@@ -1223,6 +1238,16 @@
    "slug": "tradethrust",
    "at": "2026-12-26"
   },
+  "50466": {
+   "status": "published",
+   "slug": "montafin",
+   "at": "2026-12-29"
+  },
+  "50478": {
+   "status": "published",
+   "slug": "tradenovaglobalfx",
+   "at": "2026-12-29"
+  },
   "manual:aequitaxes.com": {
    "status": "published",
    "slug": "aequitaxes",
@@ -1826,6 +1851,61 @@
    "status": "published",
    "slug": "tagmarkets",
    "at": "2026-12-28"
+  },
+  "49025:stark.investments": {
+   "status": "published",
+   "slug": "stark",
+   "at": "2026-12-29"
+  },
+  "42340:yom-zeni.top": {
+   "status": "published",
+   "slug": "yom-zeni",
+   "at": "2026-12-29"
+  },
+  "42340:yomezeni.xyz": {
+   "status": "published",
+   "slug": "yomezeni",
+   "at": "2026-12-29"
+  },
+  "42340:gvorganix.com": {
+   "status": "published",
+   "slug": "gvorganix",
+   "at": "2026-12-29"
+  },
+  "42340:ecotinys.com": {
+   "status": "published",
+   "slug": "ecotinys",
+   "at": "2026-12-29"
+  },
+  "42340:antliasat.com": {
+   "status": "published",
+   "slug": "antliasat",
+   "at": "2026-12-29"
+  },
+  "42340:net-teck.biz": {
+   "status": "published",
+   "slug": "net-teck",
+   "at": "2026-12-29"
+  },
+  "42340:allart.xyz": {
+   "status": "published",
+   "slug": "allart",
+   "at": "2026-12-29"
+  },
+  "42340:alzoubi.xyz": {
+   "status": "published",
+   "slug": "alzoubi",
+   "at": "2026-12-29"
+  },
+  "42340:raelynn.xyz": {
+   "status": "published",
+   "slug": "raelynn",
+   "at": "2026-12-29"
+  },
+  "42282:bilusevi.com": {
+   "status": "published",
+   "slug": "bilusevi",
+   "at": "2026-12-29"
   }
  }
 }

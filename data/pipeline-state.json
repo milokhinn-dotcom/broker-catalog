@@ -41,6 +41,61 @@
    "at": "2026-12-09",
    "manual": true
   },
+  "41992": {
+   "status": "published",
+   "slug": "uvmepro",
+   "at": "2026-12-30"
+  },
+  "42082": {
+   "status": "published",
+   "slug": "bitnuisofficalsite",
+   "at": "2026-12-30"
+  },
+  "42103": {
+   "status": "published",
+   "slug": "velqorcapital",
+   "at": "2026-12-30"
+  },
+  "42139": {
+   "status": "published",
+   "slug": "marketmavenpro",
+   "at": "2026-12-30"
+  },
+  "42173": {
+   "status": "published",
+   "slug": "traderiza",
+   "at": "2026-12-30"
+  },
+  "42217": {
+   "status": "published",
+   "slug": "apiontrade",
+   "at": "2026-12-30"
+  },
+  "42228": {
+   "status": "published",
+   "slug": "vaultrise-capital",
+   "at": "2026-12-30"
+  },
+  "42230": {
+   "status": "published",
+   "slug": "cmarketss",
+   "at": "2026-12-30"
+  },
+  "42242": {
+   "status": "published",
+   "slug": "winningpips",
+   "at": "2026-12-30"
+  },
+  "42247": {
+   "status": "published",
+   "slug": "bloomoption",
+   "at": "2026-12-30"
+  },
+  "42253": {
+   "status": "published",
+   "slug": "afk-invest",
+   "at": "2026-12-30"
+  },
   "42289": {
    "status": "published",
    "slug": "figinvestmentsltd",
@@ -1906,6 +1961,26 @@
    "status": "published",
    "slug": "bilusevi",
    "at": "2026-12-29"
+  },
+  "42282:vertastik.com": {
+   "status": "published",
+   "slug": "vertastik",
+   "at": "2026-12-30"
+  },
+  "42282:raymonbai.org": {
+   "status": "published",
+   "slug": "raymonbai",
+   "at": "2026-12-30"
+  },
+  "42282:vtsa-tk.co": {
+   "status": "published",
+   "slug": "vtsa-tk",
+   "at": "2026-12-30"
+  },
+  "42207:glossyinvestments.com": {
+   "status": "published",
+   "slug": "glossyinvestments",
+   "at": "2026-12-30"
   }
  }
 }

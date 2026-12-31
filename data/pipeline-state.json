@@ -25,6 +25,11 @@
    "slug": "cryptoproinvest",
    "at": "2026-12-25"
   },
+  "31113": {
+   "status": "published",
+   "slug": "treedfund",
+   "at": "2026-12-31"
+  },
   "36940": {
    "status": "published",
    "slug": "crypto-invest",
@@ -40,6 +45,11 @@
    "slug": "fructuaria",
    "at": "2026-12-09",
    "manual": true
+  },
+  "41946": {
+   "status": "published",
+   "slug": "starling-capital",
+   "at": "2026-12-31"
   },
   "41992": {
    "status": "published",
@@ -591,10 +601,20 @@
    "slug": "teslaprimeedge",
    "at": "2026-12-16"
   },
+  "45334": {
+   "status": "published",
+   "slug": "pimcolimited",
+   "at": "2026-12-31"
+  },
   "45398": {
    "status": "published",
    "slug": "cortexinvest",
    "at": "2026-12-16"
+  },
+  "45413": {
+   "status": "published",
+   "slug": "facepalmua-github",
+   "at": "2026-12-31"
   },
   "45480": {
    "status": "published",
@@ -706,6 +726,11 @@
    "slug": "eliteprofessionaltrade",
    "at": "2026-12-14"
   },
+  "46823": {
+   "status": "published",
+   "slug": "advanced-car",
+   "at": "2026-12-31"
+  },
   "46824": {
    "status": "published",
    "slug": "innovationsanalysis",
@@ -786,6 +811,11 @@
    "slug": "mepstrade",
    "at": "2026-12-12"
   },
+  "47449": {
+   "status": "published",
+   "slug": "apex-options",
+   "at": "2026-12-31"
+  },
   "47509": {
    "status": "published",
    "slug": "igalgo",
@@ -845,6 +875,11 @@
    "status": "published",
    "slug": "olqureno",
    "at": "2026-12-11"
+  },
+  "47918": {
+   "status": "published",
+   "slug": "rating-broker",
+   "at": "2026-12-31"
   },
   "47922": {
    "status": "published",
@@ -1253,10 +1288,20 @@
    "slug": "volcora",
    "at": "2026-12-16"
   },
+  "50054": {
+   "status": "published",
+   "slug": "utomic",
+   "at": "2026-12-31"
+  },
   "50057": {
    "status": "published",
    "slug": "aprobitcapitals",
    "at": "2026-12-18"
+  },
+  "50059": {
+   "status": "published",
+   "slug": "royaledgemarkets",
+   "at": "2026-12-31"
   },
   "50109": {
    "status": "published",
@@ -1268,6 +1313,11 @@
    "slug": "sparkstrade",
    "at": "2026-12-25"
   },
+  "50138": {
+   "status": "published",
+   "slug": "tradeemex",
+   "at": "2026-12-31"
+  },
   "50186": {
    "status": "published",
    "slug": "dbxcore",
@@ -1278,10 +1328,20 @@
    "slug": "veltrivongroup",
    "at": "2026-12-23"
   },
+  "50243": {
+   "status": "published",
+   "slug": "ventrixia",
+   "at": "2026-12-31"
+  },
   "50304": {
    "status": "published",
    "slug": "sterlingtrust",
    "at": "2026-12-24"
+  },
+  "50341": {
+   "status": "published",
+   "slug": "qoratrades",
+   "at": "2026-12-31"
   },
   "50359": {
    "status": "published",
@@ -1981,6 +2041,26 @@
    "status": "published",
    "slug": "glossyinvestments",
    "at": "2026-12-30"
+  },
+  "41845:uv-mepro.co": {
+   "status": "published",
+   "slug": "uvmepro",
+   "at": "2026-12-31"
+  },
+  "42780:sikreverd.com": {
+   "status": "published",
+   "slug": "sikreverd",
+   "at": "2026-12-31"
+  },
+  "42780:gronkapitix.net": {
+   "status": "published",
+   "slug": "gronkapitix",
+   "at": "2026-12-31"
+  },
+  "1438:solar.group": {
+   "status": "published",
+   "slug": "solar",
+   "at": "2026-12-31"
   }
  }
 }

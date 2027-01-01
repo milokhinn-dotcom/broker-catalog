@@ -46,6 +46,16 @@
    "at": "2026-12-09",
    "manual": true
   },
+  "41861": {
+   "status": "published",
+   "slug": "kyp-homd",
+   "at": "2027-01-01"
+  },
+  "41934": {
+   "status": "published",
+   "slug": "enforcenobles",
+   "at": "2027-01-01"
+  },
   "41946": {
    "status": "published",
    "slug": "starling-capital",
@@ -2061,6 +2071,71 @@
    "status": "published",
    "slug": "solar",
    "at": "2026-12-31"
+  },
+  "1438:aeronova.space": {
+   "status": "published",
+   "slug": "aeronova",
+   "at": "2027-01-01"
+  },
+  "41938:jobintrade.com": {
+   "status": "published",
+   "slug": "jobintrade",
+   "at": "2027-01-01"
+  },
+  "41938:up-stocks.com": {
+   "status": "published",
+   "slug": "up-stocks",
+   "at": "2027-01-01"
+  },
+  "41845:lamatangka.com": {
+   "status": "published",
+   "slug": "lamatangka",
+   "at": "2027-01-01"
+  },
+  "41845:florinavale.com": {
+   "status": "published",
+   "slug": "florinavale",
+   "at": "2027-01-01"
+  },
+  "41845:nesatsak.net": {
+   "status": "published",
+   "slug": "nesatsak",
+   "at": "2027-01-01"
+  },
+  "41845:dalyoils.net": {
+   "status": "published",
+   "slug": "dalyoils",
+   "at": "2027-01-01"
+  },
+  "41845:oryxalogy.com": {
+   "status": "published",
+   "slug": "oryxalogy",
+   "at": "2027-01-01"
+  },
+  "41845:satozend.net": {
+   "status": "published",
+   "slug": "satozend",
+   "at": "2027-01-01"
+  },
+  "41845:snowedin.xyz": {
+   "status": "published",
+   "slug": "snowedin",
+   "at": "2027-01-01"
+  },
+  "41845:ramalytech.com": {
+   "status": "published",
+   "slug": "ramalytech",
+   "at": "2027-01-01"
+  },
+  "41845:yo-creo.net": {
+   "status": "published",
+   "slug": "yo-creo",
+   "at": "2027-01-01"
+  },
+  "41845:aqualumenera.com": {
+   "status": "published",
+   "slug": "aqualumenera",
+   "at": "2027-01-01"
   }
  }
 }

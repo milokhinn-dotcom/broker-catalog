@@ -46,6 +46,16 @@
    "at": "2026-12-09",
    "manual": true
   },
+  "41286": {
+   "status": "published",
+   "slug": "n-trust",
+   "at": "2027-01-02"
+  },
+  "41691": {
+   "status": "published",
+   "slug": "lucenavest",
+   "at": "2027-01-02"
+  },
   "41861": {
    "status": "published",
    "slug": "kyp-homd",
@@ -2136,6 +2146,71 @@
    "status": "published",
    "slug": "aqualumenera",
    "at": "2027-01-01"
+  },
+  "41845:adiriviolet.com": {
+   "status": "published",
+   "slug": "adiriviolet",
+   "at": "2027-01-02"
+  },
+  "41845:adawsonux.com": {
+   "status": "published",
+   "slug": "adawsonux",
+   "at": "2027-01-02"
+  },
+  "41845:st-zend.org": {
+   "status": "published",
+   "slug": "st-zend",
+   "at": "2027-01-02"
+  },
+  "41845:vehobile.com": {
+   "status": "published",
+   "slug": "vehobile",
+   "at": "2027-01-02"
+  },
+  "41845:lavatosew.com": {
+   "status": "published",
+   "slug": "lavatosew",
+   "at": "2027-01-02"
+  },
+  "41845:ackoira.net": {
+   "status": "published",
+   "slug": "ackoira",
+   "at": "2027-01-02"
+  },
+  "41845:harborwindcrest.top": {
+   "status": "published",
+   "slug": "harborwindcrest",
+   "at": "2027-01-02"
+  },
+  "41808:web.e-community.website": {
+   "status": "published",
+   "slug": "web-e-community",
+   "at": "2027-01-02"
+  },
+  "41605:apextraderpro.live": {
+   "status": "published",
+   "slug": "apextraderpro",
+   "at": "2027-01-02"
+  },
+  "41419:qismirra.net": {
+   "status": "published",
+   "slug": "qismirra",
+   "at": "2027-01-02"
+  },
+  "41419:hydrosimply.com": {
+   "status": "published",
+   "slug": "hydrosimply",
+   "at": "2027-01-02"
+  },
+  "41300:primeaxiscapital.org": {
+   "status": "published",
+   "slug": "primeaxiscapital",
+   "at": "2027-01-02"
+  },
+  "41250:hecanduit.com": {
+   "status": "published",
+   "slug": "hecanduit",
+   "at": "2027-01-02"
   }
  }
 }
